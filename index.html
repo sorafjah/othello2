@@ -138,7 +138,7 @@ table.tt td.badc{color:#c0432f;}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-03g -->
+<!-- build: 2026-12-03h -->
 <canvas id="c"></canvas>
 
 <div id="hud">
@@ -172,7 +172,7 @@ table.tt td.badc{color:#c0432f;}
   </div>
 </div>
 <div id="rotateMsg"><div>📱<br>スマホを<br><b>たてむき</b>に してね</div></div>
-<div id="ver">v2026-12-03g</div>
+<div id="ver">v2026-12-03h</div>
 
 <!-- 説明画面 -->
 <div class="overlay show" id="helpOv">
@@ -201,7 +201,7 @@ table.tt td.badc{color:#c0432f;}
       <div><ruby>角<rt>かど</rt></ruby>（すみ）は ぜったいに とられない、いちばん だいじな<ruby>場所<rt>ばしょ</rt></ruby>。<br><ruby>角<rt>かど</rt></ruby>の ななめとなりに おくと、<ruby>角<rt>かど</rt></ruby>を とられやすいよ。</div>
     </div>
     <h2>⑤ ほうしん（かんがえかた）</h2>
-    <div><b><ruby>序盤<rt>じょばん</rt></ruby></b>：<ruby>石<rt>いし</rt></ruby>を たくさん とらない。しずかに うつ。</div>
+    <div><b><ruby>序盤<rt>じょばん</rt></ruby></b>：<ruby>石<rt>いし</rt></ruby>を たくさん とらない。オレンジ（まわりの あきマス）が すくない <ruby>手<rt>て</rt></ruby>が いい。</div>
     <div><b><ruby>中盤<rt>ちゅうばん</rt></ruby></b>：あいての おける<ruby>場所<rt>ばしょ</rt></ruby>を へらす。<ruby>角<rt>かど</rt></ruby>を ねらう。</div>
     <div><b><ruby>終盤<rt>しゅうばん</rt></ruby></b>：たくさん とって いい。のこりの あきマスを かぞえる。</div>
     <div>📘 ボタンで、いまの ほうしんを いつでも みられます。マスを 1かい タッチすると、その<ruby>手<rt>て</rt></ruby>の よいところ（◯）と きをつけるところ（△）も でます。</div>
@@ -289,7 +289,7 @@ import * as THREE from 'three';
 const PH_P = window.matchMedia('(orientation:portrait) and (max-width:500px)');   // たて向きスマホ
 const PH_L = window.matchMedia('(orientation:landscape) and (max-height:500px)');  // よこ向きスマホ（たて持ちを案内）
 const CFG = {
-  version: '2026-12-03g',
+  version: '2026-12-03h',
   aiDelay: 0.7,          // AIが考えはじめるまでの待ち（秒）
   dropDur: 0.25,         // 石を置くアニメ（秒）
   flipDur: 0.35,         // 石がひっくり返るアニメ（秒）
@@ -381,7 +381,7 @@ const PHASE_NAME={open:R_('序盤','じょばん'), mid:R_('中盤','ちゅう�
 const POLICY={
   open:{title:PHASE_NAME.open+'（はじめ）', lines:[
     `${ISHI}を たくさん とらない。すくなく とる ${TE}が いい ${TE}。`,
-    `まんなかの ちかくで、まわりに あきマスが すくない ${BASHO}に おく。`,
+    `オレンジ（まわりの あきマス）が すくない ${BASHO}に おく。あいてが つかえる マスが ふえない。`,
     `${KADO}の ななめとなりには おかない。`]},
   mid:{title:PHASE_NAME.mid+'（なか）', lines:[
     `あいての おける ${BASHO}を へらす ${TE}を さがす。`,
@@ -441,8 +441,8 @@ function describeMove(F,m){
   if(ph!=='end' && F.n>1){
     if(f.oppMob===F.oppMob[0] && F.oppMob[1]>F.oppMob[0]) g.push(`あいての おける ${BASHO}が ${f.oppMob}こ だけに なる`);
     else if(f.oppMob===F.oppMob[1] && f.oppMob>=F.oppMob[0]+3) d.push(`あいての おける ${BASHO}が ${f.oppMob}こに ふえる`);
-    if(f.open===F.open[0] && F.open[1]>F.open[0]+1) g.push(`まわりに あきマスが すくない、しずかな ${TE}`);
-    else if(f.open===F.open[1] && f.open>=F.open[0]+3) d.push(`まわりに あきマスが おおく、あいてに つかわれやすい`);
+    if(f.open===F.open[0] && F.open[1]>F.open[0]+1) g.push(`オレンジ（まわりの あきマス）が すくない。あいてが つかえる マスが ふえない`);
+    else if(f.open===F.open[1] && f.open>=F.open[0]+3) d.push(`オレンジ（まわりの あきマス）が おおい。あいてに つかえる マスを あげてしまう`);
     if(f.flips>=(ph==='open'?4:6) && f.flips>F.flips[0]) d.push(`${ISHI}を とりすぎ（${PHASE_NAME[ph]}は すくなく とる）`);
   }
   if(ph==='end' && f.flips===F.flips[1] && F.flips[1]>F.flips[0]) g.push(`いちばん たくさん とれる（${PHASE_NAME.end}は とって いい）`);
@@ -541,7 +541,7 @@ function compareSummary(){
   const L=[];
   if(CMP.step===0){
     if(b.opp.length<a.opp.length) L.push(`みぎの <ruby>盤<rt>ばん</rt></ruby>は あおい てん（あいてが おける <ruby>場所<rt>ばしょ</rt></ruby>）が ${a.opp.length-b.opp.length}こ すくない。あいては えらべる <ruby>手<rt>て</rt></ruby>が すくなくて こまる。`);
-    if(b.open.length<a.open.length) L.push(`みぎの <ruby>盤<rt>ばん</rt></ruby>は オレンジの マスが すくない。オレンジは、あいてが つぎに つかえる マス。すくないほど「しずかな <ruby>手<rt>て</rt></ruby>」。`);
+    if(b.open.length<a.open.length) L.push(`みぎの <ruby>盤<rt>ばん</rt></ruby>は オレンジの マスが すくない。オレンジは、あいてが つぎに つかえる マスの もと。すくないほど、あいては つかえる マスが ふえなくて こまる。`);
     if(!L.length) L.push(`「あいての こたえ」を おして、あいてが つぎに どこに おくか みてみよう。`);
   } else {
     if(a.cornerLost&&!b.cornerLost) L.push(`ひだりは あいてに <ruby>角<rt>かど</rt></ruby>を とられた。みぎは とられない。`);
