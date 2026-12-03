@@ -68,7 +68,7 @@ ruby rt{font-size:0.5em;font-weight:400;}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-03b -->
+<!-- build: 2026-12-03c -->
 <canvas id="c"></canvas>
 
 <div id="hud">
@@ -96,7 +96,7 @@ ruby rt{font-size:0.5em;font-weight:400;}
     <button class="bigbtn primary" id="rvExit">おわる</button>
   </div>
 </div>
-<div id="ver">v2026-12-03b</div>
+<div id="ver">v2026-12-03c</div>
 
 <!-- 説明画面 -->
 <div class="overlay show" id="helpOv">
@@ -126,7 +126,7 @@ ruby rt{font-size:0.5em;font-weight:400;}
     <h2>⑤ ほうしん（かんがえかた）</h2>
     <div><b><ruby>序盤<rt>じょばん</rt></ruby></b>：<ruby>石<rt>いし</rt></ruby>を たくさん とらない。しずかに うつ。</div>
     <div><b><ruby>中盤<rt>ちゅうばん</rt></ruby></b>：あいての おける<ruby>場所<rt>ばしょ</rt></ruby>を へらす。<ruby>角<rt>かど</rt></ruby>を ねらう。</div>
-    <div><b><ruby>終盤<rt>しゅうばん</rt></ruby></b>：たくさん とって いい。さいごまで よむ。</div>
+    <div><b><ruby>終盤<rt>しゅうばん</rt></ruby></b>：たくさん とって いい。のこりの あきマスを かぞえる。</div>
     <div>📘 ボタンで、いまの ほうしんを いつでも みられます。マスを 1かい タッチすると、その<ruby>手<rt>て</rt></ruby>の よいところ（◯）と きをつけるところ（△）も でます。</div>
     <div class="center sticky" style="margin-top:14px"><button class="bigbtn primary" id="startBtn" style="font-size:24px;padding:12px 40px;">はじめる</button></div>
   </div>
@@ -193,7 +193,7 @@ import * as THREE from 'three';
 
 // ===================== 設定（数値はここで調整） =====================
 const CFG = {
-  version: '2026-12-03b',
+  version: '2026-12-03c',
   aiDelay: 0.7,          // AIが考えはじめるまでの待ち（秒）
   dropDur: 0.25,         // 石を置くアニメ（秒）
   flipDur: 0.35,         // 石がひっくり返るアニメ（秒）
@@ -204,6 +204,8 @@ const CFG = {
   reviewDepth: 3,
   lossThresh: 45,        // ふりかえりで「もっといい手」と判定する差（評価値）
   lossThreshExact: 4000,
+  tol: 25,               // ヒントの候補にする「最善との差」の許容（評価値）
+  tolExact: 2000,        // 終盤読み切り時の許容（1000=石の差1）
   reasonMsgTime: 6,      // 理由の表示時間（秒） // 終盤読み切り時の差（1000=石1個）
   levels: [
     {n:1, name:'レベル1', sub:'はじめて'},
@@ -288,7 +290,7 @@ const POLICY={
   end:{title:PHASE_NAME.end+'（おわり）', lines:[
     `ここからは たくさん とって いい。`,
     `${KADO}と ${HEN}の、うごかない ${ISHI}を ふやす。`,
-    `のこりの マスを かぞえて、さいごまで よもう。`]},
+    `のこりの あきマスを かぞえよう。さいごの 1マスに じぶんが おけると ゆうり。`]},
 };
 function phaseOf(b,N){ let e=0; for(const v of b) if(v===0) e++; const filled=N*N-e;
   if(e<=(N===8?14:9)) return 'end'; if(filled<(N===8?22:14)) return 'open'; return 'mid'; }
@@ -347,7 +349,7 @@ function describeMove(F,m){
   return {good:g, bad:d};
 }
 // ✕（うった手）より ◯（よい手）が いい理由
-function compareMoves(F,played,best,exactDiff){
+function compareMoves(F,played,best){
   const a=F.f[played], b=F.f[best], out=[]; if(!a||!b) return out;
   if(b.corner&&!a.corner) out.push(`◯は ${KADO}が とれる。${KADO}は ぜったいに とられない`);
   if(a.giveCorner&&!b.giveCorner) out.push(`✕だと あいてが ${KADO}に おける。◯なら おけない`);
@@ -357,12 +359,26 @@ function compareMoves(F,played,best,exactDiff){
   if(F.phase!=='end' && b.oppMob<=a.oppMob-2) out.push(`あいての おける ${BASHO}：✕だと ${a.oppMob}こ、◯だと ${b.oppMob}こ`);
   if(F.phase!=='end' && b.open<=a.open-2) out.push(`◯のほうが まわりの あきマスが すくない`);
   if(F.phase==='open' && a.flips>=b.flips+3) out.push(`✕は ${a.flips}こ とって とりすぎ。◯は ${b.flips}こ`);
-  if(exactDiff>0) out.push(`さいごまで よむと、◯のほうが ${ISHI}が ${exactDiff}こ おおく のこる`);
-  if(!out.length) out.push(`さきまで よむと、◯のほうが あとで ゆうりに なる`);
   return out.slice(0,3);
 }
 function listHTML(good,bad){
   return good.map(t=>`<div class="rs good">◯ ${t}</div>`).join('')+bad.map(t=>`<div class="rs bad">△ ${t}</div>`).join('');
+}
+
+// 基準での点数（理由として言えることだけで決める）
+function ruleScore(F,m){
+  const f=F.f[m]; if(!f) return -1e9; const ph=F.phase; let s=0;
+  if(f.corner) s+=100; if(f.xsq) s-=60; else if(f.csq) s-=30; if(f.giveCorner&&!f.corner) s-=80;
+  s+=f.stableGain*8; if(f.edge&&!f.corner&&!f.csq&&!f.giveCorner) s+=6;
+  if(ph!=='end'){ s-=(f.oppMob-F.oppMob[0])*4; s-=(f.open-F.open[0])*2; if(f.flips>=(ph==='open'?4:6)) s-=(f.flips-2)*2; }
+  else s+=f.flips;
+  return s;
+}
+// 読みで「わるくない」手のなかから、基準で いちばん説明しやすい手を先に並べる
+function orderExplainable(sc,F){
+  const best=sc[0].s; const exact=Math.abs(best)>=1000; const tol=exact?CFG.tolExact:CFG.tol;
+  const ok=sc.filter(o=>o.s>=best-tol).sort((a,b)=>ruleScore(F,b.m)-ruleScore(F,a.m));
+  return ok.concat(sc.filter(o=>o.s<best-tol));
 }
 
 
@@ -635,14 +651,14 @@ function hint(){
   if(S.phase!=='play') return;
   S.hintTier=Math.min(3,S.hintTier+1);
   if(S.hintTier>=2 && !S.hintData_for_board_matches()){
-    S.hintData=scoreMoves(S.board,S.N,S.turn,CFG.hintDepth).sort((a,b)=>b.s-a.s); S.hintKey=boardKey();
+    S.hintData=orderExplainable(scoreMoves(S.board,S.N,S.turn,CFG.hintDepth).sort((a,b)=>b.s-a.s),getFeatures()); S.hintKey=boardKey();
   }
   SND.hint(); refreshMarkers();
   const F=getFeatures(); const ph=F.phase;
   if(S.hintTier===1) showMsg(`おける<ruby>場所<rt>ばしょ</rt></ruby>が きいろく ひかったよ<div class="rs">📘 ${PHASE_NAME[ph]}の ほうしん：${POLICY[ph].lines[0]}</div>`,CFG.reasonMsgTime,true);
   else if(S.hintTier===2) showMsg(`いい<ruby>場所<rt>ばしょ</rt></ruby> 3つに わっかを つけたよ。<br>マスを 1かい タッチすると、りゆうが でるよ。`,CFG.reasonMsgTime,true);
   else { const d=describeMove(F,S.hintData[0].m);
-    showMsg(`<div class="center">いちばん いい<ruby>場所<rt>ばしょ</rt></ruby>は あかい わっか！ りゆうは…</div>`+(listHTML(d.good.slice(0,3),[])||`<div class="rs good">◯ さきまで よむと いちばん ゆうりに なる</div>`),CFG.reasonMsgTime*1.5,true); }
+    showMsg(`<div class="center">いちばん いい<ruby>場所<rt>ばしょ</rt></ruby>は あかい わっか！ りゆうは…</div>`+(listHTML(d.good.slice(0,3),[])||`<div class="rs good">◯ ここに おくと、あいての おける <ruby>場所<rt>ばしょ</rt></ruby>は ${F.f[S.hintData[0].m].oppMob}こ</div>`),CFG.reasonMsgTime*1.5,true); }
 }
 let featCache=null;
 function getFeatures(){ const k=boardKey(); if(!featCache||featCache.k!==k) featCache={k,F:moveFeatures(S.board,S.N,S.turn)}; return featCache.F; }
@@ -667,21 +683,33 @@ function analyze(){
   S.history.forEach((h,k)=>{
     if(h.player!==S.human||h.move<0) return;
     const sc=scoreMoves(h.board,S.N,h.player,CFG.reviewDepth).sort((a,b)=>b.s-a.s);
-    const best=sc[0], played=sc.find(o=>o.m===h.move);
-    const exact=Math.abs(best.s)>=1000||Math.abs(played.s)>=1000;
-    const loss=best.s-played.s;
-    const after=applyMove(h.board,S.N,h.move,h.player);
-    const afterBest=applyMove(h.board,S.N,best.m,h.player);
-    const oppCorners=b=>legalMoves(b,S.N,-h.player).filter(m=>isCorner(m,S.N));
-    const gaveCorner=oppCorners(after).length>0 && oppCorners(afterBest).length===0 && loss>0;
-    const cornerAvail=legalMoves(h.board,S.N,h.player).filter(m=>isCorner(m,S.N));
-    const missedCorner=cornerAvail.length>0 && !isCorner(h.move,S.N) && isCorner(best.m,S.N) && loss>0;
-    const tookCorner=isCorner(h.move,S.N);
-    const bad=gaveCorner||missedCorner||loss>=(exact?CFG.lossThreshExact:CFG.lossThresh);
-    const F=moveFeatures(h.board,S.N,h.player);
-    const why=bad?compareMoves(F,h.move,best.m,exact?Math.max(1,Math.round(loss/2000)):0):[];
-    const phase=F.phase;
-    res.push({k,move:h.move,best:best.m,loss,exact,gaveCorner,missedCorner,tookCorner,bad,why,phase,
+    const F=moveFeatures(h.board,S.N,h.player); const phase=F.phase;
+    const top=sc[0], played=sc.find(o=>o.m===h.move);
+    const exact=Math.abs(top.s)>=1000||Math.abs(played.s)>=1000;
+    const loss=top.s-played.s;
+    const best=orderExplainable(sc,F)[0];      // 理由を言える「よい手」
+    const a=F.f[h.move], b=F.f[best.m];
+    const gaveCorner=a.giveCorner && !b.giveCorner && loss>0;
+    const missedCorner=b.corner && !a.corner && loss>0;
+    const tookCorner=a.corner;
+    let bad=best.m!==h.move && (gaveCorner||missedCorner||loss>=(exact?CFG.lossThreshExact:CFG.lossThresh));
+    let why=[], reply=-1;
+    if(bad){
+      why=compareMoves(F,h.move,best.m);
+      if(!why.length){
+        // 基準で言えないときは「あいての つぎの 1手」を見せる（生徒が自分で確かめられる1手先だけ）
+        const after=applyMove(h.board,S.N,h.move,h.player);
+        const rs=scoreMoves(after,S.N,-h.player,2).sort((x,y)=>y.s-x.s);
+        if(rs.length){ reply=rs[0].m;
+          if(isCorner(reply,S.N)) why.push(`✕だと、あいては つぎに あおい わっかの ${KADO}に おける`);
+          else if(isEdge(reply,S.N)) why.push(`✕だと、あいては つぎに あおい わっかの ${HEN}に おいて、${ISHI}を たくさん とれる`);
+          else if(a.oppMob>b.oppMob) why.push(`✕だと、あいての おける ${BASHO}が ${a.oppMob}こ（◯なら ${b.oppMob}こ）。あいては あおい わっかに おける`);
+          else reply=-1;
+        }
+      }
+      if(!why.length) bad=false;   // 理由を言えない場面は「だいじな場面」に出さない
+    }
+    res.push({k,move:h.move,best:best.m,loss,exact,gaveCorner,missedCorner,tookCorner,bad,why,phase,reply,
       score: bad ? loss + (gaveCorner||missedCorner?1e6:0) : 0});
   });
   return res;
@@ -736,6 +764,7 @@ function drawReviewMarkers(){
     addMarker(R.focus.move,'ringBig',0xd0533f,1);
     addMarker(R.focus.best,'ringBig',0x2fd06a,1,0.016);
     addGhost(R.focus.best,S.human);
+    if(R.focus.reply>=0) addMarker(R.focus.reply,'ring',0x3c8dff,1,0.018);
   } else if(R.idx>0){
     const h=S.history[R.idx-1]; if(h.move>=0) addMarker(h.move,'dot',0xff5a3c,0.95,STONE_Y+0.08);
   }
