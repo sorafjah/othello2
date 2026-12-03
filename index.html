@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#1f3b2c; --panel:#fffdf6; --ink:#2b2b2b; --accent:#2f7d4f; --accent2:#e8a33d; --danger:#d0533f; --muted:#6b6b6b;
+  --bg:#4a7d62; --panel:#fffdf6; --ink:#2b2b2b; --accent:#2f7d4f; --accent2:#e8a33d; --danger:#d0533f; --muted:#6b6b6b;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
@@ -36,9 +36,11 @@ ruby rt{font-size:0.5em;font-weight:400;}
 .bigbtn.primary{background:var(--accent);color:#fff;}
 .bigbtn.hint{background:#fff3c9;}
 .bigbtn:disabled{opacity:.45;}
-#msg{position:fixed;left:50%;top:78px;transform:translateX(-50%);background:rgba(255,253,246,.88);padding:10px 20px;border-radius:16px;font-size:22px;font-weight:700;max-width:92vw;text-align:center;line-height:1.7;pointer-events:none;transition:opacity .25s;opacity:0;}
+#msg{position:fixed;left:50%;top:78px;transform:translateX(-50%);background:rgba(255,253,246,.97);padding:10px 20px;border-radius:16px;font-size:22px;font-weight:700;max-width:92vw;text-align:center;line-height:1.7;pointer-events:none;transition:opacity .25s;opacity:0;}
 #msg.show{opacity:1;}
 #msg.list{text-align:left;font-size:19px;}
+#msg.strip.list{font-size:17px;line-height:1.55;padding:8px 18px;}
+#msg.strip.list .rs{font-size:17px;}
 .rs{font-size:18px;font-weight:700;line-height:1.6;}
 .rs.good{color:#1d7a45;} .rs.bad{color:#c0432f;}
 #policyBtn{font-size:18px;padding:6px 14px;min-height:52px;background:#e6f2ff;color:#1d4f80;border-radius:999px;}
@@ -71,7 +73,7 @@ table.tt td.badc{color:#c0432f;}
 .nb{display:inline-flex;width:28px;height:28px;border-radius:50%;color:#fff;align-items:center;justify-content:center;font-weight:700;}
 #ver{position:fixed;right:6px;bottom:2px;font-size:10px;color:rgba(255,255,255,.55);pointer-events:none;}
 /* overlays */
-.overlay{position:fixed;inset:0;background:rgba(10,25,18,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10;}
+.overlay{position:fixed;inset:0;background:rgba(25,50,38,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10;}
 .overlay.show{display:flex;}
 .card{background:var(--panel);border-radius:22px;padding:20px 22px;max-width:640px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;line-height:1.8;font-size:19px;}
 .card h1{font-size:30px;margin:0 0 6px;text-align:center;color:var(--accent);}
@@ -93,7 +95,7 @@ table.tt td.badc{color:#c0432f;}
 .keybtn.on{outline:3px solid var(--accent2);}
 
 /* ===== スマホ対応（スマホのときだけ変わる。iPadは変えない） ===== */
-#rotateMsg{display:none;position:fixed;inset:0;z-index:100;background:#1f3b2c;color:#fff;align-items:center;justify-content:center;text-align:center;font-size:22px;line-height:1.9;padding:20px;}
+#rotateMsg{display:none;position:fixed;inset:0;z-index:100;background:#4a7d62;color:#fff;align-items:center;justify-content:center;text-align:center;font-size:22px;line-height:1.9;padding:20px;}
 @media (orientation:landscape) and (max-height:500px){ #rotateMsg{display:flex;} }
 @media (orientation:portrait) and (max-width:500px){
   #hud{padding:8px 6px;gap:4px;}
@@ -104,9 +106,11 @@ table.tt td.badc{color:#c0432f;}
   #hud>div:last-child{gap:4px !important;flex:0 0 auto;}
   #policyBtn{font-size:12px;padding:4px 7px;min-height:44px;white-space:nowrap;}
   #helpBtn{width:44px;height:44px;font-size:24px;}
-  #msg{top:58px;left:3vw;right:3vw;transform:none;max-width:none;font-size:14px;padding:6px 10px;line-height:1.5;border-radius:12px;background:rgba(255,253,246,.9);}
+  #msg{top:58px;left:3vw;right:3vw;transform:none;max-width:none;font-size:14px;padding:6px 10px;line-height:1.5;border-radius:12px;background:rgba(255,253,246,.97);}
   .rs{font-size:14px;}
   .st{font-size:14px;} .st b{font-size:16px;}
+  #msg .st{font-size:13px;gap:4px;flex-wrap:nowrap;white-space:nowrap;} #msg .st b{font-size:15px;}
+  #msg.strip.list,#msg.strip.list .rs{font-size:14px;line-height:1.5;} #msg.strip.list{padding:6px 10px;}
   .ic{width:14px;height:14px;flex-basis:14px;} .ic.ring{border-width:3px;}
   #bottom{padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:6px;}
   .btnrow{gap:6px;}
@@ -134,7 +138,7 @@ table.tt td.badc{color:#c0432f;}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-03f -->
+<!-- build: 2026-12-03g -->
 <canvas id="c"></canvas>
 
 <div id="hud">
@@ -168,7 +172,7 @@ table.tt td.badc{color:#c0432f;}
   </div>
 </div>
 <div id="rotateMsg"><div>📱<br>スマホを<br><b>たてむき</b>に してね</div></div>
-<div id="ver">v2026-12-03f</div>
+<div id="ver">v2026-12-03g</div>
 
 <!-- 説明画面 -->
 <div class="overlay show" id="helpOv">
@@ -256,7 +260,7 @@ table.tt td.badc{color:#c0432f;}
 </div>
 
 <!-- 結果 -->
-<div class="overlay" id="resultOv" style="background:rgba(10,25,18,.35);align-items:flex-end;padding-bottom:96px;">
+<div class="overlay" id="resultOv" style="background:rgba(25,50,38,.2);align-items:flex-end;padding-bottom:96px;">
   <div class="card center">
     <h1 id="resTitle">かち！</h1>
     <div id="resScore" style="font-size:28px;font-weight:700;"></div>
@@ -285,7 +289,7 @@ import * as THREE from 'three';
 const PH_P = window.matchMedia('(orientation:portrait) and (max-width:500px)');   // たて向きスマホ
 const PH_L = window.matchMedia('(orientation:landscape) and (max-height:500px)');  // よこ向きスマホ（たて持ちを案内）
 const CFG = {
-  version: '2026-12-03f',
+  version: '2026-12-03g',
   aiDelay: 0.7,          // AIが考えはじめるまでの待ち（秒）
   dropDur: 0.25,         // 石を置くアニメ（秒）
   flipDur: 0.35,         // 石がひっくり返るアニメ（秒）
@@ -298,6 +302,9 @@ const CFG = {
   lossThreshExact: 4000,
   tol: 25,               // ヒントの候補にする「最善との差」の許容（評価値）
   tolExact: 2000,        // 終盤読み切り時の許容（1000=石の差1）
+  theme: {bg:0x4a7d62, table:0x5d9275, felt:'#3fa768', frame:0x8f6038, ambient:1.25, sun:2.0},  // 明るさ・色の調整
+  msgReservePortrait: {phone:122, pad:160},  // たて画面で、説明を出す帯の高さ(px)
+  sideMsgAspect: 1.4,    // 画面の横÷縦がこれ以上なら、説明を盤の左に出す
   reasonMsgTime: 6,      // 理由の表示時間（秒） // 終盤読み切り時の差（1000=石1個）
   levels: [
     {n:1, name:'レベル1', sub:'はじめて'},
@@ -595,10 +602,10 @@ const canvas=document.getElementById('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x1f3b2c);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(CFG.theme.bg);
 const camera=new THREE.PerspectiveCamera(40,1,0.1,100);
-scene.add(new THREE.HemisphereLight(0xffffff,0x335533,0.9));
-const sun=new THREE.DirectionalLight(0xffffff,1.6); sun.position.set(-3,10,5); sun.castShadow=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x6a9a7a,CFG.theme.ambient));
+const sun=new THREE.DirectionalLight(0xffffff,CFG.theme.sun); sun.position.set(-3,10,5); sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6}); scene.add(sun);
 
 let boardGroup=null, stoneGeoTop, stoneGeoBot, matBlack, matWhite;
@@ -614,7 +621,7 @@ const STONE_Y=0.07;
 function boardTexture(N){
   const px=128, cv=document.createElement('canvas'); cv.width=cv.height=px*N;
   const g=cv.getContext('2d');
-  g.fillStyle='#2f8a52'; g.fillRect(0,0,cv.width,cv.height);
+  g.fillStyle=CFG.theme.felt; g.fillRect(0,0,cv.width,cv.height);
   // うすい布目
   for(let i=0;i<2500;i++){ g.fillStyle=`rgba(0,0,0,${Math.random()*0.05})`; g.fillRect(Math.random()*cv.width,Math.random()*cv.height,2,2); }
   g.strokeStyle='#123d24'; g.lineWidth=5;
@@ -626,11 +633,11 @@ function boardTexture(N){
 function buildBoard(N){
   if(boardGroup){ scene.remove(boardGroup); boardGroup.traverse(o=>{ if(o.geometry)o.geometry.dispose(); }); }
   boardGroup=new THREE.Group();
-  const frame=new THREE.Mesh(new THREE.BoxGeometry(N+0.8,0.4,N+0.8),new THREE.MeshStandardMaterial({color:0x6b4426,roughness:0.7}));
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(N+0.8,0.4,N+0.8),new THREE.MeshStandardMaterial({color:CFG.theme.frame,roughness:0.7}));
   frame.position.y=-0.21; frame.receiveShadow=true; boardGroup.add(frame);
   const top=new THREE.Mesh(new THREE.PlaneGeometry(N,N),new THREE.MeshStandardMaterial({map:boardTexture(N),roughness:0.9}));
   top.rotation.x=-Math.PI/2; top.position.y=0.001; top.receiveShadow=true; boardGroup.add(top);
-  const table=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:0x2a4a36,roughness:1}));
+  const table=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:CFG.theme.table,roughness:1}));
   table.rotation.x=-Math.PI/2; table.position.y=-0.41; table.receiveShadow=true; boardGroup.add(table);
   scene.add(boardGroup);
   fitCamera();
@@ -652,7 +659,9 @@ function fitCamera(){
   const w=window.innerWidth,h=window.innerHeight; renderer.setSize(w,h,false);
   camera.aspect=w/h;
   // 上のHUDと下のボタン（ふりかえり中はふりかえりバー）の分をあけて、その間に盤を収める
-  const topPad=PH_P.matches?62:72;
+  const portrait=!(w/h>=CFG.sideMsgAspect);   // 十分に横長のときだけ、説明を盤の左に出す。それ以外は盤の上の帯
+  const msgReserve=portrait?(PH_P.matches?CFG.msgReservePortrait.phone:CFG.msgReservePortrait.pad):0;   // たて画面は、盤の上に説明の帯を空ける
+  const topPad=(PH_P.matches?62:72)+msgReserve;
   const rb=$('reviewBar'); const bt=$('bottom'); const botPad=(rb&&rb.classList.contains('show'))?rb.offsetHeight+8:(bt&&bt.style.display!=='none'?Math.max(PH_P.matches?56:84,bt.offsetHeight+8):84);
   const availH=Math.max(120,h-topPad-botPad);
   const ext=S.N/2+0.55; const vf=THREE.MathUtils.degToRad(camera.fov)/2;
@@ -662,6 +671,21 @@ function fitCamera(){
   camera.position.copy(dir.multiplyScalar(dist)); camera.lookAt(0,0,0.15);
   camera.setViewOffset(w,h,0,(botPad-topPad)/2,w,h);
   camera.updateProjectionMatrix();
+  layoutMsg(w,h,portrait,msgReserve);
+}
+// 説明（#msg）は盤にかぶらない場所へ：たて画面＝盤の上の帯、よこ画面＝盤の左の空き
+function layoutMsg(w,h,portrait,reserve){
+  const m=$('msg'); if(!m) return;
+  m.classList.toggle('strip',portrait); S.stripMode=portrait;
+  if(portrait){
+    const top=PH_P.matches?58:66;
+    Object.assign(m.style,{left:'3vw',right:'3vw',top:top+'px',width:'auto',maxWidth:'none',transform:'none',maxHeight:(reserve-4)+'px',overflow:'hidden'});
+  } else {
+    camera.updateMatrixWorld(); const hN=S.N/2+0.4; let minx=1e9;
+    for(const [x,z] of [[-hN,-hN],[-hN,hN],[hN,-hN],[hN,hN]]){ const v=new THREE.Vector3(x,0,z).project(camera); minx=Math.min(minx,(v.x+1)/2*w); }
+    const width=Math.max(170,Math.min(340,minx-28));
+    Object.assign(m.style,{left:'12px',right:'auto',top:'76px',width:width+'px',maxWidth:'none',transform:'none',maxHeight:(h-76-96)+'px',overflow:'hidden'});
+  }
 }
 window.addEventListener('resize',fitCamera);
 for(const mq of [PH_P,PH_L]) (mq.addEventListener?mq.addEventListener('change',()=>fitCamera()):mq.addListener(()=>fitCamera()));
@@ -859,7 +883,7 @@ function tapCell(i){
   const F=getFeatures(); const d=describeMove(F,i);
   const after=applyMove(S.board,S.N,i,S.turn);
   const nOpp=legalMoves(after,S.N,-S.turn).length, nOpen=emptyAround(after,S.N,[i,...f]).length;
-  showMsg(`<div class="center"><b>${f.length}こ</b> ひっくりかえる。もういちど タッチで おく</div><div class="st" style="justify-content:center"><span class="ic" style="background:#2b7bff;border-radius:50%"></span>あいてが おける <b>${nOpp}こ</b>　<span class="ic" style="background:#ff9628"></span>まわりの あきマス <b>${nOpen}こ</b></div>`+(listHTML(d.good.slice(0,2),d.bad.slice(0,2))||`<div class="rs">とくに もんだいの ない、ふつうの <ruby>手<rt>て</rt></ruby></div>`),CFG.reasonMsgTime,true);
+  showMsg(`<div class="center"><b>${f.length}こ</b> ひっくりかえる。もういちど タッチで おく</div><div class="st" style="justify-content:center"><span class="ic" style="background:#2b7bff;border-radius:50%"></span>あいてが おける <b>${nOpp}こ</b>　<span class="ic" style="background:#ff9628"></span>まわりの あきマス <b>${nOpen}こ</b></div>`+(listHTML(d.good.slice(0,(S.stripMode?2:3)-Math.min(S.stripMode?1:2,d.bad.length)),d.bad.slice(0,S.stripMode?1:2))||`<div class="rs">とくに もんだいの ない、ふつうの <ruby>手<rt>て</rt></ruby></div>`),CFG.reasonMsgTime,true);
 }
 function refreshMarkers(){
   clearMarkers();
