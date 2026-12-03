@@ -30,7 +30,7 @@ ruby rt{font-size:0.5em;font-weight:400;}
 .disc.b{background:#222;box-shadow:inset 0 -3px 0 #000;}
 .disc.w{background:#f4f4f4;box-shadow:inset 0 -3px 0 #bbb;border:1px solid #aaa;}
 #helpBtn{width:52px;height:52px;border-radius:50%;font-size:28px;background:var(--panel);color:var(--accent);}
-#bottom{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap;}
+#bottom{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap;}
 .bigbtn{font-size:20px;padding:10px 18px;min-height:56px;background:var(--panel);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.25);}
 .bigbtn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25);}
 .bigbtn.primary{background:var(--accent);color:#fff;}
@@ -59,6 +59,16 @@ ruby rt{font-size:0.5em;font-weight:400;}
 #cmpSum{font-size:17px;font-weight:700;line-height:1.6;margin:4px 0;background:#fff3c9;border-radius:12px;padding:6px 12px;}
 #cmpOv h1{font-size:24px;margin:0;}
 #cmpBtn{background:#e6f2ff;}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+#studyPanel{background:rgba(255,253,246,.96);border-radius:16px;padding:8px 12px;max-width:min(720px,100%);font-size:17px;line-height:1.6;}
+#studyPanel .sp-msg{font-weight:700;text-align:center;}
+#studyPanel .sp-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px;}
+table.tt{border-collapse:collapse;margin:4px auto 0;font-size:16px;}
+table.tt th{font-size:13px;font-weight:700;padding:2px 6px;color:#555;}
+table.tt td{text-align:center;padding:2px 8px;font-weight:700;font-size:18px;border-top:1px solid #e3e0d3;}
+table.tt td.best{color:#1d7a45;background:#dff1e5;border-radius:6px;}
+table.tt td.badc{color:#c0432f;}
+.nb{display:inline-flex;width:28px;height:28px;border-radius:50%;color:#fff;align-items:center;justify-content:center;font-weight:700;}
 #ver{position:fixed;right:6px;bottom:2px;font-size:10px;color:rgba(255,255,255,.55);pointer-events:none;}
 /* overlays */
 .overlay{position:fixed;inset:0;background:rgba(10,25,18,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10;}
@@ -84,7 +94,7 @@ ruby rt{font-size:0.5em;font-weight:400;}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-03d -->
+<!-- build: 2026-12-03e -->
 <canvas id="c"></canvas>
 
 <div id="hud">
@@ -96,10 +106,13 @@ ruby rt{font-size:0.5em;font-weight:400;}
 </div>
 <div id="msg"></div>
 <div id="bottom">
+  <div id="studyPanel" hidden></div>
+  <div class="btnrow">
   <button class="bigbtn hint" id="hintBtn">💡 ヒント</button>
   <button class="bigbtn" id="cmpBtn" disabled>🔍 くらべる</button>
   <button class="bigbtn" id="undoBtn">↩ まった</button>
   <button class="bigbtn" id="menuBtn">⚙ メニュー</button>
+  </div>
 </div>
 <div id="reviewBar">
   <div id="reviewText"></div>
@@ -113,7 +126,7 @@ ruby rt{font-size:0.5em;font-weight:400;}
     <button class="bigbtn primary" id="rvExit">おわる</button>
   </div>
 </div>
-<div id="ver">v2026-12-03d</div>
+<div id="ver">v2026-12-03e</div>
 
 <!-- 説明画面 -->
 <div class="overlay show" id="helpOv">
@@ -133,6 +146,7 @@ ruby rt{font-size:0.5em;font-weight:400;}
     </div>
     <h2>③ ボタン</h2>
     <div>💡 <b>ヒント</b>：おすたびに くわしくなります（おける<ruby>場所<rt>ばしょ</rt></ruby> → いい<ruby>場所<rt>ばしょ</rt></ruby>3つ → いちばんいい<ruby>場所<rt>ばしょ</rt></ruby>）</div>
+    <div>🔬 <b>けんきゅう モード</b>（メニューで えらぶ）：おいて、あいての こたえを みて、「ちがう<ruby>手<rt>て</rt></ruby>を ためす」で なんかいでも やりなおせます。ためした<ruby>手<rt>て</rt></ruby>は ひょうで くらべられます。</div>
     <div>↩ <b>まった</b>：じぶんの<ruby>手<rt>て</rt></ruby>を ひとつ もどします。なんかいでも つかえます。</div>
     <div>🔍 <b>ふりかえり</b>：おわったあと、だいじな<ruby>場面<rt>ばめん</rt></ruby>を いっしょに みなおします。</div>
     <h2>④ つよくなる コツ</h2>
@@ -153,6 +167,8 @@ ruby rt{font-size:0.5em;font-weight:400;}
 <div class="overlay" id="menuOv">
   <div class="card">
     <h1>せってい</h1>
+    <h2>モード</h2>
+    <div class="opts" id="optMode"></div>
     <h2>あいての つよさ</h2>
     <div class="opts" id="optLevel"></div>
     <h2><ruby>盤<rt>ばん</rt></ruby>の おおきさ</h2>
@@ -225,7 +241,7 @@ import * as THREE from 'three';
 
 // ===================== 設定（数値はここで調整） =====================
 const CFG = {
-  version: '2026-12-03d',
+  version: '2026-12-03e',
   aiDelay: 0.7,          // AIが考えはじめるまでの待ち（秒）
   dropDur: 0.25,         // 石を置くアニメ（秒）
   flipDur: 0.35,         // 石がひっくり返るアニメ（秒）
@@ -246,7 +262,8 @@ const CFG = {
     {n:4, name:'レベル4', sub:'さきを よむ'},
     {n:5, name:'レベル5', sub:'つよい'},
   ],
-  defaults: {level:1, N:6, human:1, showLegal:true, oneTap:false},
+  defaults: {level:1, N:6, human:1, showLegal:true, oneTap:false, mode:'battle'},
+  tryColors: ['#e0482f','#2b7bff','#8a3ffc','#e08a00','#16a085','#d6127e','#555555','#6b8e23'],
 };
 
 // ===================== オセロのしくみ・AI =====================
@@ -499,7 +516,7 @@ function drawCompare(){
 
 // ===================== 状態 =====================
 const S = {
-  phase:'help',  // help | menu | play | anim | ai | over | review
+  phase:'help', mode:'battle', tried:{}, studyKey:null, lastTry:null, pendingReply:-1,  // help | menu | play | anim | ai | over | review
   N:CFG.defaults.N, level:CFG.defaults.level, human:CFG.defaults.human,
   showLegal:CFG.defaults.showLegal, oneTap:CFG.defaults.oneTap,
   board:null, turn:1, history:[], // history: {board(before), turn, player, move}
@@ -592,7 +609,7 @@ function fitCamera(){
   camera.aspect=w/h;
   // 上のHUDと下のボタン（ふりかえり中はふりかえりバー）の分をあけて、その間に盤を収める
   const topPad=72;
-  const rb=$('reviewBar'); const botPad=(rb&&rb.classList.contains('show'))?rb.offsetHeight+8:84;
+  const rb=$('reviewBar'); const bt=$('bottom'); const botPad=(rb&&rb.classList.contains('show'))?rb.offsetHeight+8:(bt&&bt.style.display!=='none'?Math.max(84,bt.offsetHeight+8):84);
   const availH=Math.max(120,h-topPad-botPad);
   const ext=S.N/2+0.55; const vf=THREE.MathUtils.degToRad(camera.fov)/2;
   const vNeed=ext*1.12*(h/availH), hNeed=ext*1.06;
@@ -620,7 +637,15 @@ function addGhost(i,p){
   s.traverse(o=>{ if(o.isMesh){ o.material=o.material.clone(); o.material.transparent=true; o.material.opacity=0.55; o.castShadow=false; } });
   s.userData.ghost=true; markers.add(s); return s;
 }
-function clearMarkers(){ while(markers.children.length){ const m=markers.children.pop(); m.traverse(o=>{ if(o.material) o.material.dispose(); }); } }
+function addNum(i,n,color){
+  const cv=document.createElement('canvas'); cv.width=cv.height=96; const g=cv.getContext('2d');
+  g.beginPath(); g.arc(48,48,44,0,Math.PI*2); g.fillStyle=color; g.fill(); g.lineWidth=6; g.strokeStyle='#fff'; g.stroke();
+  g.fillStyle='#fff'; g.font='bold 56px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(String(n),48,52);
+  const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false})); sp.scale.set(0.6,0.6,1);
+  sp.position.copy(cellPos(i)); sp.position.y=0.35; sp.renderOrder=5; markers.add(sp); return sp;
+}
+function clearMarkers(){ while(markers.children.length){ const m=markers.children.pop(); m.traverse(o=>{ if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } }); } }
 
 // ---- アニメーション ----
 const anims=[]; // {s, t, delay, dur, kind:'drop'|'flip', from, to}
@@ -650,6 +675,38 @@ function updateHUD(){
   $('hintBtn').disabled=S.phase!=='play';
   $('cmpBtn').disabled=!(S.phase==='play'&&S.selected>=0);
   $('undoBtn').disabled=!(['play','ai','over'].includes(S.phase) && S.history.some(h=>h.player===S.human));
+  $('undoBtn').textContent=S.mode==='study'?'↩ ためしなおす':'↩ まった';
+  renderStudy();
+}
+function triedHTML(list){
+  if(!list||!list.length) return '';
+  const mn=k=>Math.min(...list.map(e=>e[k])), mx=k=>Math.max(...list.map(e=>e[k]));
+  const one=list.length===1;
+  const cell=(e,k,better)=>{ const v=e[k]; const best=!one&&(better==='min'?v===mn(k)&&mn(k)!==mx(k):v===mx(k)&&mn(k)!==mx(k)); return `<td class="${best?'best':''}">${v}</td>`; };
+  return `<table class="tt"><tr><th>ためした<ruby>手<rt>て</rt></ruby></th><th>🔵あいてが<br>おける</th><th>🟧まわりの<br>あきマス</th><th>とられた<br><ruby>石<rt>いし</rt></ruby></th><th><ruby>角<rt>かど</rt></ruby></th><th>🟡つぎに<br>おける</th></tr>`+
+    list.map(e=>`<tr><td><span class="nb" style="background:${CFG.tryColors[(e.no-1)%CFG.tryColors.length]}">${e.no}</span></td>${cell(e,'opp','min')}${cell(e,'open','min')}${e.pass?'<td class="best">パス</td>':cell(e,'lost','min')}<td class="${e.corner?'badc':''}">${e.corner?'とられた':'—'}</td>${cell(e,'next','max')}</tr>`).join('')+`</table>`;
+}
+function renderStudy(){
+  const sp=$('studyPanel'); if(!sp) return;
+  const show=S.mode==='study' && ['play','ai','anim'].includes(S.phase);
+  let html='';
+  if(show){
+    const curList=S.tried[boardKey()];
+    if(S.lastTry && S.phase==='play'){
+      const e=S.lastTry;
+      html=`<div class="sp-msg">${e.pass?'あいては おける <ruby>場所<rt>ばしょ</rt></ruby>が なくて パス！':`あいては あおい わっかに おいて、${e.lost}こ とったよ${e.corner?'（<ruby>角<rt>かど</rt></ruby>！）':''}`}</div>`+triedHTML(S.tried[S.studyKey])+
+        `<div class="sp-btns"><button class="bigbtn" id="spRetry" style="min-height:48px">↩ ちがう <ruby>手<rt>て</rt></ruby>を ためす</button><button class="bigbtn primary" id="spGo" style="min-height:48px">▶ このまま つづける</button></div>`;
+    } else if(S.phase==='play' && curList && curList.length){
+      html=`<div class="sp-msg">ばんごうの マスは ためした <ruby>手<rt>て</rt></ruby>。ほかの マスも ためして くらべよう</div>`+triedHTML(curList);
+    } else if(S.phase==='play'){
+      html=`<div class="sp-msg">🔬 マスを タッチして、おいたら どうなるか ためそう</div>`;
+    }
+  }
+  const was=sp.hidden; sp.hidden=!html; if(sp.innerHTML!==html) sp.innerHTML=html;
+  const r=$('spRetry'), g=$('spGo');
+  if(r) r.onclick=()=>{ undo(); };
+  if(g) g.onclick=()=>{ S.lastTry=null; refreshMarkers(); updateHUD(); };
+  if(was!==sp.hidden || html) fitCamera();
 }
 function buildOpts(id,items,get,set){
   const box=$(id); box.innerHTML='';
@@ -666,11 +723,12 @@ function buildMenu(){
   buildOpts('optSize',[{v:6,label:'6×6',sub:'みじかい'},{v:8,label:'8×8',sub:'ふつう'}],()=>menuSel.N,v=>menuSel.N=v);
   buildOpts('optColor',[{v:1,label:'<span class="disc b" style="vertical-align:middle"></span> くろ',sub:'さきに うつ'},{v:-1,label:'<span class="disc w" style="vertical-align:middle"></span> しろ',sub:'あとから うつ'}],()=>menuSel.human,v=>menuSel.human=v);
   buildOpts('optLegal',[{v:true,label:'みせる'},{v:false,label:'みせない'}],()=>menuSel.showLegal,v=>menuSel.showLegal=v);
+  buildOpts('optMode',[{v:'battle',label:'⚔ たいせん',sub:'かちまけを きそう'},{v:'study',label:'🔬 けんきゅう',sub:'なんかいでも ためせる'}],()=>menuSel.mode,v=>menuSel.mode=v);
   buildOpts('optTap',[{v:false,label:'2かい タッチ',sub:'まちがえにくい'},{v:true,label:'1かい タッチ',sub:'すぐ おく'}],()=>menuSel.oneTap,v=>menuSel.oneTap=v);
 }
 let menuReturnPhase=null;
 function openMenu(){
-  Object.assign(menuSel,{level:S.level,N:S.N,human:S.human,showLegal:S.showLegal,oneTap:S.oneTap});
+  Object.assign(menuSel,{level:S.level,N:S.N,human:S.human,showLegal:S.showLegal,oneTap:S.oneTap,mode:S.mode});
   buildMenu();
   const canResume=S.started && ['play','ai','anim'].includes(S.phase);
   $('closeMenuBtn').style.display=canResume?'':'none';
@@ -682,7 +740,7 @@ function closeMenu(){ $('menuOv').classList.remove('show'); S.paused=false; }
 // ===================== ゲーム進行 =====================
 function startGame(opts={}){
   Object.assign(S,opts);
-  S.board=newBoard(S.N); S.turn=1; S.history=[]; S.selected=-1; S.hintTier=0; S.review=null; S.started=true; S.lastPhase=null;
+  S.board=newBoard(S.N); S.turn=1; S.history=[]; S.selected=-1; S.hintTier=0; S.review=null; S.started=true; S.lastPhase=null; S.tried={}; S.studyKey=null; S.lastTry=null; S.pendingReply=-1;
   buildBoard(S.N); syncStones(S.board); clearMarkers(); hideMsg();
   $('resultOv').classList.remove('show'); $('reviewBar').classList.remove('show');
   S.paused=false;
@@ -704,6 +762,13 @@ function beginTurn(){
 }
 function doMove(i){
   const p=S.turn; const f=flipsFor(S.board,S.N,i,p); if(!f) return false;
+  if(S.mode==='study' && p===S.human){
+    const key=boardKey(); const sim=simulate(S.board,S.N,p,i);
+    const list=S.tried[key]||(S.tried[key]=[]);
+    let e=list.find(x=>x.m===i);
+    if(!e){ e={m:i,no:list.length+1,opp:sim.opp.length,open:sim.open.length,flips:sim.flips.length,lost:sim.reply>=0?sim.rflips.length:0,corner:sim.cornerLost,pass:sim.reply<0,next:sim.myNext.length,reply:sim.reply}; list.push(e); }
+    S.studyKey=key; S.lastTry=e; S.pendingReply=sim.reply;
+  }
   S.history.push({board:S.board.slice(),turn:S.turn,player:p,move:i});
   S.board=applyMove(S.board,S.N,i,p);
   clearMarkers();
@@ -734,7 +799,7 @@ function undo(){
   if(!['play','ai','over'].includes(S.phase)) return false;
   let idx=-1; for(let k=S.history.length-1;k>=0;k--){ if(S.history[k].player===S.human && S.history[k].move>=0){ idx=k; break; } }
   if(idx<0) return false;
-  const h=S.history[idx]; S.history.length=idx; S.board=h.board.slice(); S.turn=h.turn;
+  const h=S.history[idx]; S.history.length=idx; S.board=h.board.slice(); S.turn=h.turn; S.lastTry=null; S.pendingReply=-1;
   $('resultOv').classList.remove('show'); hideMsg();
   syncStones(S.board); beginTurn(); return true;
 }
@@ -760,6 +825,11 @@ function refreshMarkers(){
   if(S.hintTier>=2 && S.hintData){
     const top=S.hintData.slice(0,S.hintTier>=3?1:3);
     top.forEach((o,k)=>addMarker(o.m,'ring',S.hintTier>=3?0xff5a3c:0xffd84a,0.95,0.014+k*0.001));
+  }
+  if(S.mode==='study'){
+    if(S.lastTry && S.lastTry.reply>=0 && S.history.length && S.history[S.history.length-1].move===S.lastTry.reply) addMarker(S.lastTry.reply,'ringBig',0x2b7bff,1,STONE_Y+0.08);
+    const list=S.tried[boardKey()];
+    if(list && S.selected<0) for(const e of list) addNum(e.m,e.no,CFG.tryColors[(e.no-1)%CFG.tryColors.length]);
   }
   if(S.selected>=0){
     addGhost(S.selected,S.turn);
@@ -959,7 +1029,7 @@ function update(dt){
   else if(S.phase==='ai'){
     const before=S.aiTimer; S.aiTimer-=dt;
     if(before>0.25 && S.aiTimer<=0.25 && S.level>=4) showMsg('かんがえちゅう…',0.8);
-    if(S.aiTimer<=0){ const m=aiMove(S.board,S.N,S.turn,S.level,S.rng); if(m>=0) doMove(m); else beginTurn(); }
+    if(S.aiTimer<=0){ let m; if(S.mode==='study'&&S.pendingReply>=0&&flipsFor(S.board,S.N,S.pendingReply,S.turn)){ m=S.pendingReply; S.pendingReply=-1; } else m=aiMove(S.board,S.N,S.turn,S.level,S.rng); if(m>=0) doMove(m); else beginTurn(); }
   }
   // 選択中マーカーをゆらす
   for(const m of markers.children){ if(m.userData.kind==='ringBig'||m.userData.kind==='ring'){ const s=1+0.06*Math.sin(S.elapsed*6); m.scale.set(s,s,1); } }
@@ -985,7 +1055,7 @@ window.__game = {
     tapCell, hint, undo, startReview, exitReview, reviewGo:i=>reviewGo(i), focusKey:n=>focusKey(S.review.keys[n]),
     cellToScreen(i){ const v=cellPos(i).clone().project(camera); return {x:(v.x+1)/2*window.innerWidth,y:(1-v.y)/2*window.innerHeight}; },
     setRng(f){ S.rng=f; },
-    features(){ return getFeatures(); }, compareSelected, compareKey(n){ document.querySelectorAll('.keybtn')[n].click(); document.getElementById('rvCmp').click(); }, cmpStep(s){ CMP.step=s; drawCompare(); }, closeCompare, describe(i){ return describeMove(getFeatures(),i); }, openPolicy,
+    features(){ return getFeatures(); }, tried(){ return S.tried; }, compareSelected, compareKey(n){ document.querySelectorAll('.keybtn')[n].click(); document.getElementById('rvCmp').click(); }, cmpStep(s){ CMP.step=s; drawCompare(); }, closeCompare, describe(i){ return describeMove(getFeatures(),i); }, openPolicy,
   }
 };
 </script>
