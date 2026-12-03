@@ -127,7 +127,7 @@ table.tt td.badc{color:#c0432f;}
   #cmpTabs button{font-size:14px;padding:6px 8px;min-height:44px;}
   #cmpSum{font-size:14px;padding:6px 8px;}
   #cmpLegend{font-size:12px;gap:8px;}
-  .cmpCols{gap:6px;} .cmpCol h3{font-size:15px;} .cmpCol .st{font-size:13px;} .cmpCol .st b{font-size:15px;}
+  .cmpCols{gap:6px;} .cmpCol h3{font-size:15px;white-space:nowrap;} .cmpCol .st{font-size:13px;} .cmpCol .st b{font-size:15px;}
   #reviewBar{padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px;}
   #reviewText{font-size:15px;max-height:26vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
   .keybtn{font-size:14px;padding:6px 10px;min-height:44px;}
@@ -138,7 +138,7 @@ table.tt td.badc{color:#c0432f;}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-03k -->
+<!-- build: 2026-12-04 -->
 <canvas id="c"></canvas>
 
 <div id="hud">
@@ -172,7 +172,7 @@ table.tt td.badc{color:#c0432f;}
   </div>
 </div>
 <div id="rotateMsg"><div>📱<br>スマホを<br><b>たてむき</b>に してね</div></div>
-<div id="ver">v2026-12-03k</div>
+<div id="ver">v2026-12-04</div>
 
 <!-- 説明画面 -->
 <div class="overlay show" id="helpOv">
@@ -202,7 +202,7 @@ table.tt td.badc{color:#c0432f;}
       <div><ruby>角<rt>かど</rt></ruby>（すみ）は ぜったいに とられない、いちばん だいじな<ruby>場所<rt>ばしょ</rt></ruby>。<br><ruby>角<rt>かど</rt></ruby>の ななめとなりに おくと、<ruby>角<rt>かど</rt></ruby>を とられやすいよ。</div>
     </div>
     <h2>⑤ ほうしん（かんがえかた）</h2>
-    <div><b><ruby>序盤<rt>じょばん</rt></ruby></b>：<ruby>石<rt>いし</rt></ruby>を たくさん とらない。オレンジ（まわりの あきマス）が すくない <ruby>手<rt>て</rt></ruby>が いい。</div>
+    <div><b><ruby>序盤<rt>じょばん</rt></ruby></b>：<ruby>石<rt>いし</rt></ruby>を たくさん とらない。あいての おける <ruby>場所<rt>ばしょ</rt></ruby>（あおい てん）が すくない <ruby>手<rt>て</rt></ruby>が いい。</div>
     <div><b><ruby>中盤<rt>ちゅうばん</rt></ruby></b>：あいての おける<ruby>場所<rt>ばしょ</rt></ruby>を へらす。<ruby>角<rt>かど</rt></ruby>を ねらう。</div>
     <div><b><ruby>終盤<rt>しゅうばん</rt></ruby></b>：たくさん とって いい。のこりの あきマスを かぞえる。</div>
     <div>📘 ボタンで、いまの ほうしんを いつでも みられます。マスを 1かい タッチすると、その<ruby>手<rt>て</rt></ruby>の よいところ（◯）と きをつけるところ（△）も でます。</div>
@@ -290,7 +290,7 @@ import * as THREE from 'three';
 const PH_P = window.matchMedia('(orientation:portrait) and (max-width:500px)');   // たて向きスマホ
 const PH_L = window.matchMedia('(orientation:landscape) and (max-height:500px)');  // よこ向きスマホ（たて持ちを案内）
 const CFG = {
-  version: '2026-12-03k',
+  version: '2026-12-04',
   aiDelay: 0.7,          // AIが考えはじめるまでの待ち（秒）
   dropDur: 0.25,         // 石を置くアニメ（秒）
   flipDur: 0.35,         // 石がひっくり返るアニメ（秒）
@@ -382,7 +382,7 @@ const PHASE_NAME={open:R_('序盤','じょばん'), mid:R_('中盤','ちゅう�
 const POLICY={
   open:{title:PHASE_NAME.open+'（はじめ）', lines:[
     `${ISHI}を たくさん とらない。すくなく とる ${TE}が いい ${TE}。`,
-    `オレンジ（まわりの あきマス）が すくない ${BASHO}に おく。あいてが つかえる マスが ふえない。`,
+    `あいての おける ${BASHO}（あおい てん）が すくなく なる ${BASHO}に おく。`,
     `${KADO}の ななめとなりには おかない。`]},
   mid:{title:PHASE_NAME.mid+'（なか）', lines:[
     `あいての おける ${BASHO}を へらす ${TE}を さがす。`,
@@ -442,8 +442,6 @@ function describeMove(F,m){
   if(ph!=='end' && F.n>1){
     if(f.oppMob===F.oppMob[0] && F.oppMob[1]>F.oppMob[0]) g.push(`あいての おける ${BASHO}が ${f.oppMob}こ だけに なる`);
     else if(f.oppMob===F.oppMob[1] && f.oppMob>=F.oppMob[0]+3) d.push(`あいての おける ${BASHO}が ${f.oppMob}こに ふえる`);
-    if(f.open===F.open[0] && F.open[1]>F.open[0]+1) g.push(`オレンジ（まわりの あきマス）が すくない。あいてが つかえる マスが ふえない`);
-    else if(f.open===F.open[1] && f.open>=F.open[0]+3) d.push(`オレンジ（まわりの あきマス）が おおい。あいてに つかえる マスを あげてしまう`);
     if(f.flips>=(ph==='open'?4:6) && f.flips>F.flips[0]) d.push(`${ISHI}を とりすぎ（${PHASE_NAME[ph]}は すくなく とる）`);
   }
   if(ph==='end' && f.flips===F.flips[1] && F.flips[1]>F.flips[0]) g.push(`いちばん たくさん とれる（${PHASE_NAME.end}は とって いい）`);
@@ -458,7 +456,6 @@ function compareMoves(F,played,best){
   else if(a.csq&&!b.csq) out.push(`✕は ${KADO}の となりで、${KADO}を とられることがある`);
   if(b.stableGain>a.stableGain) out.push(`◯は うごかない ${ISHI}が ${b.stableGain}こ ふえる`);
   if(F.phase!=='end' && b.oppMob<=a.oppMob-2) out.push(`あいての おける ${BASHO}：✕だと ${a.oppMob}こ、◯だと ${b.oppMob}こ`);
-  if(F.phase!=='end' && b.open<=a.open-2) out.push(`◯のほうが まわりの あきマスが すくない`);
   if(F.phase==='open' && a.flips>=b.flips+3) out.push(`✕は ${a.flips}こ とって とりすぎ。◯は ${b.flips}こ`);
   return out.slice(0,3);
 }
@@ -471,7 +468,7 @@ function ruleScore(F,m){
   const f=F.f[m]; if(!f) return -1e9; const ph=F.phase; let s=0;
   if(f.corner) s+=100; if(f.xsq) s-=60; else if(f.csq) s-=30; if(f.giveCorner&&!f.corner) s-=80;
   s+=f.stableGain*8; if(f.edge&&!f.corner&&!f.csq&&!f.giveCorner) s+=6;
-  if(ph!=='end'){ s-=(f.oppMob-F.oppMob[0])*4; s-=(f.open-F.open[0])*2; if(f.flips>=(ph==='open'?4:6)) s-=(f.flips-2)*2; }
+  if(ph!=='end'){ s-=(f.oppMob-F.oppMob[0])*4; if(f.flips>=(ph==='open'?4:6)) s-=(f.flips-2)*2; }
   else s+=f.flips;
   return s;
 }
@@ -506,8 +503,6 @@ function drawMini(cv,sim,step,color){
   const pad=6, cs=(size-pad*2)/N; const X=c=>pad+c*cs, Y=r=>pad+r*cs;
   g.fillStyle='#6b4426'; g.fillRect(0,0,size,size); g.fillStyle='#2f8a52'; g.fillRect(pad,pad,cs*N,cs*N);
   const b= step===0?sim.after:sim.afterReply;
-  // オレンジ＝まわりの あきマス（step0）
-  if(step===0) for(const j of sim.open){ g.fillStyle='rgba(255,150,40,.75)'; g.fillRect(X(j%N)+2,Y((j/N)|0)+2,cs-4,cs-4); }
   g.strokeStyle='#123d24'; g.lineWidth=1.5;
   for(let i=0;i<=N;i++){ g.beginPath(); g.moveTo(X(i),Y(0)); g.lineTo(X(i),Y(N)); g.stroke(); g.beginPath(); g.moveTo(X(0),Y(i)); g.lineTo(X(N),Y(i)); g.stroke(); }
   for(let j=0;j<N*N;j++){ if(!b[j]) continue; const cx=X(j%N)+cs/2, cy=Y((j/N)|0)+cs/2;
@@ -526,9 +521,8 @@ function drawMini(cv,sim,step,color){
 function statHTML(sim,step,other){
   const N=CMP.N;
   if(step===0){
-    const lessOpp=other&&sim.opp.length<other.opp.length, lessOpen=other&&sim.open.length<other.open.length;
+    const lessOpp=other&&sim.opp.length<other.opp.length;
     return `<div class="st"><span class="ic" style="background:#2b7bff;border-radius:50%"></span>あいてが おける <ruby>場所<rt>ばしょ</rt></ruby> <b class="${lessOpp?'win':''}">${sim.opp.length}こ</b></div>
-      <div class="st"><span class="ic" style="background:#ff9628"></span>まわりの あきマス <b class="${lessOpen?'win':''}">${sim.open.length}こ</b></div>
       <div class="st"><span class="ic ring" style="border-color:#ffd84a"></span>ひっくりかえした <ruby>石<rt>いし</rt></ruby> <b>${sim.flips.length}こ</b></div>`;
   }
   if(sim.reply<0) return `<div class="st">あいては おける <ruby>場所<rt>ばしょ</rt></ruby>が なくて <b class="win">パス！</b></div>`;
@@ -542,7 +536,6 @@ function compareSummary(){
   const L=[];
   if(CMP.step===0){
     if(b.opp.length<a.opp.length) L.push(`みぎの <ruby>盤<rt>ばん</rt></ruby>は あおい てん（あいてが おける <ruby>場所<rt>ばしょ</rt></ruby>）が ${a.opp.length-b.opp.length}こ すくない。あいては えらべる <ruby>手<rt>て</rt></ruby>が すくなくて こまる。`);
-    if(b.open.length<a.open.length) L.push(`みぎの <ruby>盤<rt>ばん</rt></ruby>は オレンジの マスが すくない。オレンジは、あいてが つぎに つかえる マスの もと。すくないほど、あいては つかえる マスが ふえなくて こまる。`);
     if(!L.length) L.push(`「あいての こたえ」を おして、あいてが つぎに どこに おくか みてみよう。`);
   } else {
     if(a.cornerLost&&!b.cornerLost) L.push(`ひだりは あいてに <ruby>角<rt>かど</rt></ruby>を とられた。みぎは とられない。`);
@@ -561,7 +554,7 @@ function drawCompare(){
   if(CMP.b){ drawMini($('cmpCvB'),CMP.b,st,'#2fb35e'); $('cmpStB').innerHTML=statHTML(CMP.b,st,CMP.a); }
   $('cmpSum').innerHTML=compareSummary();
   $('cmpLegend').innerHTML= st===0
-    ? `<span><span class="ic" style="background:#2b7bff;border-radius:50%"></span>あいてが おける</span><span><span class="ic" style="background:#ff9628"></span>まわりの あきマス</span><span><span class="ic ring" style="border-color:#ffd84a"></span>ひっくりかえした</span>`
+    ? `<span><span class="ic" style="background:#2b7bff;border-radius:50%"></span>あいてが おける</span><span><span class="ic ring" style="border-color:#ffd84a"></span>ひっくりかえした</span>`
     : `<span><span class="ic ring" style="border-color:#2b7bff"></span>あいてが おいた</span><span><span class="ic ring" style="border-color:#9cc4ff"></span>とられた</span><span><span class="ic" style="background:#ffd84a;border-radius:50%"></span>つぎに じぶんが おける</span>`;
 }
 
@@ -753,8 +746,8 @@ function triedHTML(list){
   const mn=k=>Math.min(...list.map(e=>e[k])), mx=k=>Math.max(...list.map(e=>e[k]));
   const one=list.length===1;
   const cell=(e,k,better)=>{ const v=e[k]; const best=!one&&(better==='min'?v===mn(k)&&mn(k)!==mx(k):v===mx(k)&&mn(k)!==mx(k)); return `<td class="${best?'best':''}">${v}</td>`; };
-  return `<table class="tt"><tr><th>ためした<ruby>手<rt>て</rt></ruby></th><th>🔵あいてが<br>おける</th><th>🟧まわりの<br>あきマス</th><th>とられた<br><ruby>石<rt>いし</rt></ruby></th><th><ruby>角<rt>かど</rt></ruby></th><th>🟡つぎに<br>おける</th></tr>`+
-    list.map(e=>`<tr><td><span class="nb" style="background:${CFG.tryColors[(e.no-1)%CFG.tryColors.length]}">${e.no}</span></td>${cell(e,'opp','min')}${cell(e,'open','min')}${e.pass?'<td class="best">パス</td>':cell(e,'lost','min')}<td class="${e.corner?'badc':''}">${e.corner?'とられた':'—'}</td>${cell(e,'next','max')}</tr>`).join('')+`</table>`;
+  return `<table class="tt"><tr><th>ためした<ruby>手<rt>て</rt></ruby></th><th>🔵あいてが<br>おける</th><th>とられた<br><ruby>石<rt>いし</rt></ruby></th><th><ruby>角<rt>かど</rt></ruby></th><th>🟡つぎに<br>おける</th></tr>`+
+    list.map(e=>`<tr><td><span class="nb" style="background:${CFG.tryColors[(e.no-1)%CFG.tryColors.length]}">${e.no}</span></td>${cell(e,'opp','min')}${e.pass?'<td class="best">パス</td>':cell(e,'lost','min')}<td class="${e.corner?'badc':''}">${e.corner?'とられた':'—'}</td>${cell(e,'next','max')}</tr>`).join('')+`</table>`;
 }
 function renderStudy(){
   const sp=$('studyPanel'); if(!sp) return;
@@ -884,7 +877,7 @@ function tapCell(i){
   const F=getFeatures(); const d=describeMove(F,i);
   const after=applyMove(S.board,S.N,i,S.turn);
   const nOpp=legalMoves(after,S.N,-S.turn).length, nOpen=emptyAround(after,S.N,[i,...f]).length;
-  showMsg(`<div class="center"><b>${f.length}こ</b> ひっくりかえる。もういちど タッチで おく</div><div class="st" style="justify-content:center"><span class="ic" style="background:#2b7bff;border-radius:50%"></span>あいてが おける <b>${nOpp}こ</b>　<span class="ic" style="background:#ff9628"></span>まわりの あきマス <b>${nOpen}こ</b></div>`+(listHTML(d.good.slice(0,(S.stripMode?2:3)-Math.min(S.stripMode?1:2,d.bad.length)),d.bad.slice(0,S.stripMode?1:2))||`<div class="rs">とくに もんだいの ない、ふつうの <ruby>手<rt>て</rt></ruby></div>`),CFG.reasonMsgTime,true);
+  showMsg(`<div class="center"><b>${f.length}こ</b> ひっくりかえる。もういちど タッチで おく</div><div class="st" style="justify-content:center"><span class="ic" style="background:#2b7bff;border-radius:50%"></span>あいてが おける <ruby>場所<rt>ばしょ</rt></ruby> <b>${nOpp}こ</b></div>`+(listHTML(d.good.slice(0,(S.stripMode?2:3)-Math.min(S.stripMode?1:2,d.bad.length)),d.bad.slice(0,S.stripMode?1:2))||`<div class="rs">とくに もんだいの ない、ふつうの <ruby>手<rt>て</rt></ruby></div>`),CFG.reasonMsgTime,true);
 }
 function refreshMarkers(){
   clearMarkers();
@@ -906,7 +899,6 @@ function refreshMarkers(){
     const fl=flipsFor(S.board,S.N,S.selected,S.turn)||[];
     for(const j of fl) addMarker(j,'ringBig',0xffd84a,0.95,STONE_Y+0.08);
     const after=applyMove(S.board,S.N,S.selected,S.turn);
-    for(const j of emptyAround(after,S.N,[S.selected,...fl])) addMarker(j,'sq',0xff9628,0.55,0.006);
     for(const j of legalMoves(after,S.N,-S.turn)) addMarker(j,'dot',0x2b7bff,1,0.014);
   }
 }
@@ -929,7 +921,7 @@ function compareSelected(){
   const best=S.hintData[0].m;
   if(best!==S.selected) openCompare(S.board,S.N,S.turn,S.selected,best,['えらんだ <ruby>手<rt>て</rt></ruby>','おすすめの <ruby>手<rt>て</rt></ruby>']);
   else { const F=getFeatures(); const ms=legalMoves(S.board,S.N,S.turn).filter(m=>m!==best).sort((a,b)=>ruleScore(F,a)-ruleScore(F,b));
-    openCompare(S.board,S.N,S.turn,ms.length?ms[0]:best,ms.length?best:-1,['よくない <ruby>手<rt>て</rt></ruby>の れい','えらんだ <ruby>手<rt>て</rt></ruby>（いちばん いい！）']); }
+    openCompare(S.board,S.N,S.turn,ms.length?ms[0]:best,ms.length?best:-1,['よくない れい','えらんだ <ruby>手<rt>て</rt></ruby> ◎']); }
 }
 let featCache=null;
 function getFeatures(){ const k=boardKey(); if(!featCache||featCache.k!==k) featCache={k,F:moveFeatures(S.board,S.N,S.turn)}; return featCache.F; }
