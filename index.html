@@ -91,10 +91,50 @@ table.tt td.badc{color:#c0432f;}
 .keybtn{font-size:16px;padding:6px 12px;background:#ffe7df;color:var(--ink);}
 .keybtn.good{background:#dff1e5;}
 .keybtn.on{outline:3px solid var(--accent2);}
+
+/* ===== スマホ対応（スマホのときだけ変わる。iPadは変えない） ===== */
+#rotateMsg{display:none;position:fixed;inset:0;z-index:100;background:#1f3b2c;color:#fff;align-items:center;justify-content:center;text-align:center;font-size:22px;line-height:1.9;padding:20px;}
+@media (orientation:landscape) and (max-height:500px){ #rotateMsg{display:flex;} }
+@media (orientation:portrait) and (max-width:500px){
+  #hud{padding:8px 6px;gap:4px;}
+  .score{gap:4px;}
+  .chip{font-size:18px;padding:3px 8px;gap:4px;border-width:3px;white-space:nowrap;}
+  .chip .who{font-size:10px;}
+  .disc{width:18px;height:18px;}
+  #hud>div:last-child{gap:4px !important;flex:0 0 auto;}
+  #policyBtn{font-size:12px;padding:4px 7px;min-height:44px;white-space:nowrap;}
+  #helpBtn{width:44px;height:44px;font-size:24px;}
+  #msg{top:58px;left:3vw;right:3vw;transform:none;max-width:none;font-size:14px;padding:6px 10px;line-height:1.5;border-radius:12px;background:rgba(255,253,246,.9);}
+  .rs{font-size:14px;}
+  .st{font-size:14px;} .st b{font-size:16px;}
+  .ic{width:14px;height:14px;flex-basis:14px;} .ic.ring{border-width:3px;}
+  #bottom{padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:6px;}
+  .btnrow{gap:6px;}
+  .bigbtn{font-size:13px;padding:6px 8px;min-height:48px;}
+  #studyPanel{font-size:14px;padding:6px 8px;max-height:34vh;overflow-y:auto;}
+  #studyPanel .bigbtn{font-size:13px;min-height:44px;}
+  table.tt{font-size:13px;} table.tt th{font-size:10px;padding:2px 3px;} table.tt td{font-size:15px;padding:2px 5px;}
+  .nb{width:24px;height:24px;font-size:14px;}
+  .card{padding:14px;font-size:16px;border-radius:18px;max-height:calc(100% - 16px);}
+  .card h1{font-size:24px;} .card h2{font-size:18px;margin:10px 0 2px;}
+  .opt{font-size:16px;padding:6px 10px;min-height:48px;}
+  #policyOv .pl{font-size:16px;}
+  #cmpOv .card{padding:10px;} #cmpOv h1{font-size:20px;}
+  #cmpTabs button{font-size:14px;padding:6px 8px;min-height:44px;}
+  #cmpSum{font-size:14px;padding:6px 8px;}
+  #cmpLegend{font-size:12px;gap:8px;}
+  .cmpCols{gap:6px;} .cmpCol h3{font-size:15px;} .cmpCol .st{font-size:13px;} .cmpCol .st b{font-size:15px;}
+  #reviewBar{padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px;}
+  #reviewText{font-size:15px;max-height:26vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .keybtn{font-size:14px;padding:6px 10px;min-height:44px;}
+  #reviewBar .bigbtn{font-size:15px;padding:6px 10px;min-height:44px;}
+  #rvPos{font-size:14px !important;min-width:60px !important;}
+  #resultOv{padding-bottom:80px !important;}
+}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-03e -->
+<!-- build: 2026-12-03f -->
 <canvas id="c"></canvas>
 
 <div id="hud">
@@ -116,6 +156,7 @@ table.tt td.badc{color:#c0432f;}
 </div>
 <div id="reviewBar">
   <div id="reviewText"></div>
+  <div id="rvCmpWrap"></div>
   <div id="keyList"></div>
   <div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center;">
     <button class="bigbtn" id="rvFirst">⏮</button>
@@ -126,7 +167,8 @@ table.tt td.badc{color:#c0432f;}
     <button class="bigbtn primary" id="rvExit">おわる</button>
   </div>
 </div>
-<div id="ver">v2026-12-03e</div>
+<div id="rotateMsg"><div>📱<br>スマホを<br><b>たてむき</b>に してね</div></div>
+<div id="ver">v2026-12-03f</div>
 
 <!-- 説明画面 -->
 <div class="overlay show" id="helpOv">
@@ -240,8 +282,10 @@ table.tt td.badc{color:#c0432f;}
 import * as THREE from 'three';
 
 // ===================== 設定（数値はここで調整） =====================
+const PH_P = window.matchMedia('(orientation:portrait) and (max-width:500px)');   // たて向きスマホ
+const PH_L = window.matchMedia('(orientation:landscape) and (max-height:500px)');  // よこ向きスマホ（たて持ちを案内）
 const CFG = {
-  version: '2026-12-03e',
+  version: '2026-12-03f',
   aiDelay: 0.7,          // AIが考えはじめるまでの待ち（秒）
   dropDur: 0.25,         // 石を置くアニメ（秒）
   flipDur: 0.35,         // 石がひっくり返るアニメ（秒）
@@ -448,7 +492,7 @@ function openCompare(board,N,p,mA,mB,labels){
 }
 function closeCompare(){ $('cmpOv').classList.remove('show'); S.paused=false; }
 function drawMini(cv,sim,step,color){
-  const N=CMP.N; const box=cv.parentElement.clientWidth; const size=Math.max(180,Math.min(box,360,window.innerHeight-505));
+  const N=CMP.N; const box=cv.parentElement.clientWidth; const size=PH_P.matches?Math.max(120,Math.min(box,360)):Math.max(180,Math.min(box,360,window.innerHeight-505));
   const dpr=Math.min(window.devicePixelRatio||1,2); cv.width=size*dpr; cv.height=size*dpr; cv.style.width=size+'px'; cv.style.height=size+'px';
   const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
   const pad=6, cs=(size-pad*2)/N; const X=c=>pad+c*cs, Y=r=>pad+r*cs;
@@ -608,18 +652,19 @@ function fitCamera(){
   const w=window.innerWidth,h=window.innerHeight; renderer.setSize(w,h,false);
   camera.aspect=w/h;
   // 上のHUDと下のボタン（ふりかえり中はふりかえりバー）の分をあけて、その間に盤を収める
-  const topPad=72;
-  const rb=$('reviewBar'); const bt=$('bottom'); const botPad=(rb&&rb.classList.contains('show'))?rb.offsetHeight+8:(bt&&bt.style.display!=='none'?Math.max(84,bt.offsetHeight+8):84);
+  const topPad=PH_P.matches?62:72;
+  const rb=$('reviewBar'); const bt=$('bottom'); const botPad=(rb&&rb.classList.contains('show'))?rb.offsetHeight+8:(bt&&bt.style.display!=='none'?Math.max(PH_P.matches?56:84,bt.offsetHeight+8):84);
   const availH=Math.max(120,h-topPad-botPad);
   const ext=S.N/2+0.55; const vf=THREE.MathUtils.degToRad(camera.fov)/2;
   const vNeed=ext*1.12*(h/availH), hNeed=ext*1.06;
   const dist=Math.max(vNeed/Math.tan(vf), hNeed/(Math.tan(vf)*camera.aspect));
-  const dir=new THREE.Vector3(0,1,0.42).normalize();
+  const dir=new THREE.Vector3(0,1,PH_P.matches?0.3:0.42).normalize();
   camera.position.copy(dir.multiplyScalar(dist)); camera.lookAt(0,0,0.15);
   camera.setViewOffset(w,h,0,(botPad-topPad)/2,w,h);
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize',fitCamera);
+for(const mq of [PH_P,PH_L]) (mq.addEventListener?mq.addEventListener('change',()=>fitCamera()):mq.addListener(()=>fitCamera()));
 
 // ---- マーカー（ヒント・予告・ふりかえり）----
 const markerGeo={
@@ -675,7 +720,7 @@ function updateHUD(){
   $('hintBtn').disabled=S.phase!=='play';
   $('cmpBtn').disabled=!(S.phase==='play'&&S.selected>=0);
   $('undoBtn').disabled=!(['play','ai','over'].includes(S.phase) && S.history.some(h=>h.player===S.human));
-  $('undoBtn').textContent=S.mode==='study'?'↩ ためしなおす':'↩ まった';
+  $('undoBtn').textContent=S.mode==='study'?(PH_P.matches?'↩ もどす':'↩ ためしなおす'):'↩ まった';
   renderStudy();
 }
 function triedHTML(list){
@@ -948,13 +993,13 @@ function focusKey(a,btn){
   else if(a.missedCorner) t='みどりの わっか（◯）で <ruby>角<rt>かど</rt></ruby>が とれる チャンスだったよ！';
   else t='あかい わっか（✕）より みどりの わっか（◯）のほうが いい<ruby>手<rt>て</rt></ruby>だったよ。';
   t+=`<div style="text-align:left;display:inline-block;margin-top:4px">${a.why.map(w=>`<div class="rs">・${w}</div>`).join('')}<div class="rs" style="color:#1d4f80">📘 ${PHASE_NAME[a.phase]}の ほうしん：${POLICY[a.phase].lines[0]}</div></div>`;
-  t+=`<div style="margin-top:6px"><button class="bigbtn" id="rvCmp" style="background:#e6f2ff">🔍 くらべる（✕と ◯）</button></div>`;
-  setReviewText(t); fitCamera();
+  setReviewText(t);
+  $('rvCmpWrap').innerHTML=`<button class="bigbtn" id="rvCmp" style="background:#e6f2ff">🔍 くらべる（✕と ◯）</button>`; fitCamera();
   $('rvCmp').addEventListener('click',()=>openCompare(S.history[a.k].board,S.N,S.history[a.k].player,a.move,a.best,['✕ おいた <ruby>手<rt>て</rt></ruby>','◯ いい <ruby>手<rt>て</rt></ruby>']));
 }
 function reviewGo(idx,keepFocus=false){
   const L=S.history.length; idx=Math.max(0,Math.min(L,idx)); S.review.idx=idx;
-  if(!keepFocus){ S.review.focus=null; document.querySelectorAll('.keybtn').forEach(x=>x.classList.remove('on')); }
+  if(!keepFocus){ S.review.focus=null; $('rvCmpWrap').innerHTML=''; document.querySelectorAll('.keybtn').forEach(x=>x.classList.remove('on')); }
   const b= idx<L ? S.history[idx].board : S.board;
   syncStones(b); const c=count(b); $('cntB').textContent=c.black; $('cntW').textContent=c.white;
   $('rvPos').textContent=`${idx} / ${L}`;
@@ -1017,13 +1062,13 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
 let lastTouchEnd=0;
 document.addEventListener('touchend',e=>{ const now=Date.now(); if(now-lastTouchEnd<300) e.preventDefault(); lastTouchEnd=now; },{passive:false});
-document.addEventListener('touchmove',e=>{ if(!e.target.closest('.card')) e.preventDefault(); },{passive:false});
+document.addEventListener('touchmove',e=>{ if(!e.target.closest('.card,#reviewText,#studyPanel')) e.preventDefault(); },{passive:false});
 
 // ===================== ループ =====================
 function update(dt){
   S.frames++; S.elapsed+=dt;
   if(S.msgTimer>0){ S.msgTimer-=dt; if(S.msgTimer<=0) hideMsg(); }
-  if(S.paused) return;
+  if(S.paused||PH_L.matches) return;
   updateAnims(dt);
   if(S.phase==='anim' && anims.length===0) afterAnim();
   else if(S.phase==='ai'){
