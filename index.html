@@ -138,7 +138,7 @@ table.tt td.badc{color:#c0432f;}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-03h -->
+<!-- build: 2026-12-03i -->
 <canvas id="c"></canvas>
 
 <div id="hud">
@@ -172,7 +172,7 @@ table.tt td.badc{color:#c0432f;}
   </div>
 </div>
 <div id="rotateMsg"><div>📱<br>スマホを<br><b>たてむき</b>に してね</div></div>
-<div id="ver">v2026-12-03h</div>
+<div id="ver">v2026-12-03i</div>
 
 <!-- 説明画面 -->
 <div class="overlay show" id="helpOv">
@@ -289,7 +289,7 @@ import * as THREE from 'three';
 const PH_P = window.matchMedia('(orientation:portrait) and (max-width:500px)');   // たて向きスマホ
 const PH_L = window.matchMedia('(orientation:landscape) and (max-height:500px)');  // よこ向きスマホ（たて持ちを案内）
 const CFG = {
-  version: '2026-12-03h',
+  version: '2026-12-03i',
   aiDelay: 0.7,          // AIが考えはじめるまでの待ち（秒）
   dropDur: 0.25,         // 石を置くアニメ（秒）
   flipDur: 0.35,         // 石がひっくり返るアニメ（秒）
@@ -890,7 +890,7 @@ function refreshMarkers(){
   if(S.phase==='review'){ drawReviewMarkers(); return; }
   if(S.phase!=='play') return;
   const moves=legalMoves(S.board,S.N,S.turn);
-  if(S.selected<0 && (S.showLegal||S.hintTier>=1)) for(const m of moves) addMarker(m,'dot',S.hintTier>=1?0xffd84a:0xffffff,S.hintTier>=1?0.95:0.45);
+  if(S.showLegal||S.hintTier>=1) for(const m of moves) if(m!==S.selected) addMarker(m,'dot',S.hintTier>=1?0xffd84a:0xffffff,S.hintTier>=1?0.95:(S.selected>=0?0.75:0.45));
   if(S.hintTier>=2 && S.hintData){
     const top=S.hintData.slice(0,S.hintTier>=3?1:3);
     top.forEach((o,k)=>addMarker(o.m,'ring',S.hintTier>=3?0xff5a3c:0xffd84a,0.95,0.014+k*0.001));
