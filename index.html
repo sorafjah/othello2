@@ -36,8 +36,13 @@ ruby rt{font-size:0.5em;font-weight:400;}
 .bigbtn.primary{background:var(--accent);color:#fff;}
 .bigbtn.hint{background:#fff3c9;}
 .bigbtn:disabled{opacity:.45;}
-#msg{position:fixed;left:50%;top:78px;transform:translateX(-50%);background:rgba(255,253,246,.95);padding:10px 20px;border-radius:16px;font-size:22px;font-weight:700;max-width:92vw;text-align:center;line-height:1.7;pointer-events:none;transition:opacity .25s;opacity:0;}
+#msg{position:fixed;left:50%;top:78px;transform:translateX(-50%);background:rgba(255,253,246,.88);padding:10px 20px;border-radius:16px;font-size:22px;font-weight:700;max-width:92vw;text-align:center;line-height:1.7;pointer-events:none;transition:opacity .25s;opacity:0;}
 #msg.show{opacity:1;}
+#msg.list{text-align:left;font-size:19px;}
+.rs{font-size:18px;font-weight:700;line-height:1.6;}
+.rs.good{color:#1d7a45;} .rs.bad{color:#c0432f;}
+#policyBtn{font-size:18px;padding:6px 14px;min-height:52px;background:#e6f2ff;color:#1d4f80;border-radius:999px;}
+#policyOv .pl{font-size:20px;margin:6px 0;}
 #ver{position:fixed;right:6px;bottom:2px;font-size:10px;color:rgba(255,255,255,.55);pointer-events:none;}
 /* overlays */
 .overlay{position:fixed;inset:0;background:rgba(10,25,18,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10;}
@@ -55,7 +60,7 @@ ruby rt{font-size:0.5em;font-weight:400;}
 .sticky{position:sticky;bottom:-20px;background:var(--panel);padding:10px 0 14px;margin-bottom:-20px;}
 #reviewBar{position:fixed;left:0;right:0;bottom:0;display:none;flex-direction:column;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,253,246,.96);border-radius:20px 20px 0 0;}
 #reviewBar.show{display:flex;}
-#reviewText{font-size:20px;font-weight:700;text-align:center;line-height:1.7;min-height:2.2em;}
+#reviewText{max-height:38vh;overflow-y:auto;font-size:20px;font-weight:700;text-align:center;line-height:1.7;min-height:2.2em;}
 #keyList{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
 .keybtn{font-size:16px;padding:6px 12px;background:#ffe7df;color:var(--ink);}
 .keybtn.good{background:#dff1e5;}
@@ -63,7 +68,7 @@ ruby rt{font-size:0.5em;font-weight:400;}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-03 -->
+<!-- build: 2026-12-03b -->
 <canvas id="c"></canvas>
 
 <div id="hud">
@@ -71,7 +76,7 @@ ruby rt{font-size:0.5em;font-weight:400;}
     <div class="chip" id="chipB"><span class="disc b"></span><span id="cntB">2</span><span class="who" id="whoB">あなた</span></div>
     <div class="chip" id="chipW"><span class="disc w"></span><span id="cntW">2</span><span class="who" id="whoW">あいて</span></div>
   </div>
-  <button id="helpBtn" aria-label="あそびかた">？</button>
+  <div style="display:flex;gap:8px;align-items:center;"><button id="policyBtn">📘 <span id="phaseName">じょばん</span></button><button id="helpBtn" aria-label="あそびかた">？</button></div>
 </div>
 <div id="msg"></div>
 <div id="bottom">
@@ -91,7 +96,7 @@ ruby rt{font-size:0.5em;font-weight:400;}
     <button class="bigbtn primary" id="rvExit">おわる</button>
   </div>
 </div>
-<div id="ver">v2026-12-03</div>
+<div id="ver">v2026-12-03b</div>
 
 <!-- 説明画面 -->
 <div class="overlay show" id="helpOv">
@@ -118,6 +123,11 @@ ruby rt{font-size:0.5em;font-weight:400;}
       <svg width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="6" fill="#2f7d4f"/><g stroke="#174a2c" stroke-width="2"><path d="M21 0V64M42 0V64M0 21H64M0 42H64"/></g><rect x="1" y="1" width="20" height="20" fill="#e8a33d" opacity=".8"/><rect x="21" y="21" width="21" height="21" fill="#d0533f" opacity=".6"/></svg>
       <div><ruby>角<rt>かど</rt></ruby>（すみ）は ぜったいに とられない、いちばん だいじな<ruby>場所<rt>ばしょ</rt></ruby>。<br><ruby>角<rt>かど</rt></ruby>の ななめとなりに おくと、<ruby>角<rt>かど</rt></ruby>を とられやすいよ。</div>
     </div>
+    <h2>⑤ ほうしん（かんがえかた）</h2>
+    <div><b><ruby>序盤<rt>じょばん</rt></ruby></b>：<ruby>石<rt>いし</rt></ruby>を たくさん とらない。しずかに うつ。</div>
+    <div><b><ruby>中盤<rt>ちゅうばん</rt></ruby></b>：あいての おける<ruby>場所<rt>ばしょ</rt></ruby>を へらす。<ruby>角<rt>かど</rt></ruby>を ねらう。</div>
+    <div><b><ruby>終盤<rt>しゅうばん</rt></ruby></b>：たくさん とって いい。さいごまで よむ。</div>
+    <div>📘 ボタンで、いまの ほうしんを いつでも みられます。マスを 1かい タッチすると、その<ruby>手<rt>て</rt></ruby>の よいところ（◯）と きをつけるところ（△）も でます。</div>
     <div class="center sticky" style="margin-top:14px"><button class="bigbtn primary" id="startBtn" style="font-size:24px;padding:12px 40px;">はじめる</button></div>
   </div>
 </div>
@@ -140,6 +150,18 @@ ruby rt{font-size:0.5em;font-weight:400;}
       <button class="bigbtn primary" id="newGameBtn" style="font-size:22px;padding:10px 30px;">たいせん スタート</button>
       <button class="bigbtn" id="closeMenuBtn" style="display:none">つづける</button>
     </div>
+  </div>
+</div>
+
+<!-- 方針 -->
+<div class="overlay" id="policyOv">
+  <div class="card">
+    <h1>いまの ほうしん</h1>
+    <h2 id="policyTitle"></h2>
+    <div id="policyBody"></div>
+    <h2 style="margin-top:16px">ほかの ばめんでは</h2>
+    <div id="policyOthers" style="font-size:16px;color:#555"></div>
+    <div class="center sticky" style="margin-top:12px"><button class="bigbtn primary" id="policyClose">とじる</button></div>
   </div>
 </div>
 
@@ -171,7 +193,7 @@ import * as THREE from 'three';
 
 // ===================== 設定（数値はここで調整） =====================
 const CFG = {
-  version: '2026-12-03',
+  version: '2026-12-03b',
   aiDelay: 0.7,          // AIが考えはじめるまでの待ち（秒）
   dropDur: 0.25,         // 石を置くアニメ（秒）
   flipDur: 0.35,         // 石がひっくり返るアニメ（秒）
@@ -181,7 +203,8 @@ const CFG = {
   hintDepth: 4,          // ヒント・ふりかえりの読みの深さ
   reviewDepth: 3,
   lossThresh: 45,        // ふりかえりで「もっといい手」と判定する差（評価値）
-  lossThreshExact: 4000, // 終盤読み切り時の差（1000=石1個）
+  lossThreshExact: 4000,
+  reasonMsgTime: 6,      // 理由の表示時間（秒） // 終盤読み切り時の差（1000=石1個）
   levels: [
     {n:1, name:'レベル1', sub:'はじめて'},
     {n:2, name:'レベル2', sub:'たくさん とる'},
@@ -247,6 +270,100 @@ function aiMove(b,N,p,level,rng=Math.random){
   sc.sort((a,b)=>b.s-a.s);return sc[0].m;
 }
 // ==== ENGINE END ====
+
+
+// ===================== 手の理由・方針 =====================
+const R_ = (k,r)=>`<ruby>${k}<rt>${r}</rt></ruby>`;
+const KADO=R_('角','かど'), ISHI=R_('石','いし'), BASHO=R_('場所','ばしょ'), TE=R_('手','て'), HEN=R_('辺','へん');
+const PHASE_NAME={open:R_('序盤','じょばん'), mid:R_('中盤','ちゅうばん'), end:R_('終盤','しゅうばん')};
+const POLICY={
+  open:{title:PHASE_NAME.open+'（はじめ）', lines:[
+    `${ISHI}を たくさん とらない。すくなく とる ${TE}が いい ${TE}。`,
+    `まんなかの ちかくで、まわりに あきマスが すくない ${BASHO}に おく。`,
+    `${KADO}の ななめとなりには おかない。`]},
+  mid:{title:PHASE_NAME.mid+'（なか）', lines:[
+    `あいての おける ${BASHO}を へらす ${TE}を さがす。`,
+    `${KADO}を ねらう。あいてが ${KADO}に おけるように しない。`,
+    `${HEN}（はし）に おくときは、${KADO}を とられないか たしかめる。`]},
+  end:{title:PHASE_NAME.end+'（おわり）', lines:[
+    `ここからは たくさん とって いい。`,
+    `${KADO}と ${HEN}の、うごかない ${ISHI}を ふやす。`,
+    `のこりの マスを かぞえて、さいごまで よもう。`]},
+};
+function phaseOf(b,N){ let e=0; for(const v of b) if(v===0) e++; const filled=N*N-e;
+  if(e<=(N===8?14:9)) return 'end'; if(filled<(N===8?22:14)) return 'open'; return 'mid'; }
+function cornerOf(i,N){ const r=(i/N)|0,c=i%N; return (r<N/2?0:N-1)*N+(c<N/2?0:N-1); }
+function isX(i,N){ const r=(i/N)|0,c=i%N; return (r===1||r===N-2)&&(c===1||c===N-2); }
+function isC(i,N){ const r=(i/N)|0,c=i%N; return ((r===0||r===N-1)&&(c===1||c===N-2))||((c===0||c===N-1)&&(r===1||r===N-2)); }
+function isEdge(i,N){ const r=(i/N)|0,c=i%N; return r===0||c===0||r===N-1||c===N-1; }
+function stableCount(b,N,p){
+  const st=new Uint8Array(N*N); const AX=[[0,1],[1,0],[1,1],[1,-1]];
+  const inb=(r,c)=>r>=0&&r<N&&c>=0&&c<N;
+  const lineFull=(r,c,dr,dc)=>{ for(const s of [1,-1]){ let rr=r+dr*s,cc=c+dc*s; while(inb(rr,cc)){ if(b[rr*N+cc]===0) return false; rr+=dr*s; cc+=dc*s; } } return true; };
+  let changed=true;
+  while(changed){ changed=false;
+    for(let i=0;i<N*N;i++){ if(st[i]||b[i]!==p) continue; const r=(i/N)|0,c=i%N; let ok=true;
+      for(const[dr,dc]of AX){ const a=[r+dr,c+dc], z=[r-dr,c-dc];
+        const sa=!inb(a[0],a[1])||st[a[0]*N+a[1]]; const sz=!inb(z[0],z[1])||st[z[0]*N+z[1]];
+        if(!(sa||sz||lineFull(r,c,dr,dc))){ ok=false; break; } }
+      if(ok){ st[i]=1; changed=true; } } }
+  let n=0; for(const v of st) n+=v; return n;
+}
+// 盤面の すべての合法手について特徴を計算
+function moveFeatures(b,N,p){
+  const moves=legalMoves(b,N,p); const st0=stableCount(b,N,p); const out={};
+  const oppCornersBefore=legalMoves(b,N,-p).filter(x=>isCorner(x,N));
+  for(const m of moves){
+    const f=flipsFor(b,N,m,p); const a=applyMove(b,N,m,p);
+    const om=legalMoves(a,N,-p);
+    const emptyNb=new Set();
+    for(const j of [m,...f]){ const r=(j/N)|0,c=j%N; for(const[dr,dc]of DIRS){ const rr=r+dr,cc=c+dc; if(rr>=0&&rr<N&&cc>=0&&cc<N&&a[rr*N+cc]===0) emptyNb.add(rr*N+cc); } }
+    const cornerEmpty=b[cornerOf(m,N)]===0;
+    out[m]={m, corner:isCorner(m,N), xsq:isX(m,N)&&cornerEmpty, csq:isC(m,N)&&cornerEmpty, edge:isEdge(m,N),
+      giveCorner: om.some(x=>isCorner(x,N)&&!oppCornersBefore.includes(x)),
+      oppMob:om.length, flips:f.length, open:emptyNb.size, stableGain:stableCount(a,N,p)-st0-1*(isCorner(m,N)?1:0)};
+  }
+  const vals=Object.values(out); const mm=k=>[Math.min(...vals.map(v=>v[k])),Math.max(...vals.map(v=>v[k]))];
+  return {f:out, oppMob:mm('oppMob'), open:mm('open'), flips:mm('flips'), phase:phaseOf(b,N), n:vals.length};
+}
+// 1つの手の よいところ・きをつけるところ
+function describeMove(F,m){
+  const f=F.f[m]; if(!f) return {good:[],bad:[]};
+  const g=[], d=[], ph=F.phase;
+  if(f.corner) g.push(`${KADO}は ぜったいに ひっくりかえされない`);
+  if(f.xsq) d.push(`${KADO}の ななめとなり。${KADO}を とられやすい`);
+  else if(f.csq) d.push(`${KADO}の となり。${KADO}を とられることがある`);
+  if(f.giveCorner && !f.corner) d.push(`あいてが ${KADO}に おけるように なる`);
+  if(f.stableGain>0 && !f.corner) g.push(`うごかない ${ISHI}が ${f.stableGain}こ ふえる`);
+  if(f.edge && !f.corner && !f.csq && !f.giveCorner) g.push(`${HEN}（はし）は とられにくい`);
+  if(ph!=='end' && F.n>1){
+    if(f.oppMob===F.oppMob[0] && F.oppMob[1]>F.oppMob[0]) g.push(`あいての おける ${BASHO}が ${f.oppMob}こ だけに なる`);
+    else if(f.oppMob===F.oppMob[1] && f.oppMob>=F.oppMob[0]+3) d.push(`あいての おける ${BASHO}が ${f.oppMob}こに ふえる`);
+    if(f.open===F.open[0] && F.open[1]>F.open[0]+1) g.push(`まわりに あきマスが すくない、しずかな ${TE}`);
+    else if(f.open===F.open[1] && f.open>=F.open[0]+3) d.push(`まわりに あきマスが おおく、あいてに つかわれやすい`);
+    if(f.flips>=(ph==='open'?4:6) && f.flips>F.flips[0]) d.push(`${ISHI}を とりすぎ（${PHASE_NAME[ph]}は すくなく とる）`);
+  }
+  if(ph==='end' && f.flips===F.flips[1] && F.flips[1]>F.flips[0]) g.push(`いちばん たくさん とれる（${PHASE_NAME.end}は とって いい）`);
+  return {good:g, bad:d};
+}
+// ✕（うった手）より ◯（よい手）が いい理由
+function compareMoves(F,played,best,exactDiff){
+  const a=F.f[played], b=F.f[best], out=[]; if(!a||!b) return out;
+  if(b.corner&&!a.corner) out.push(`◯は ${KADO}が とれる。${KADO}は ぜったいに とられない`);
+  if(a.giveCorner&&!b.giveCorner) out.push(`✕だと あいてが ${KADO}に おける。◯なら おけない`);
+  if(a.xsq&&!b.xsq) out.push(`✕は ${KADO}の ななめとなりで、${KADO}を とられやすい`);
+  else if(a.csq&&!b.csq) out.push(`✕は ${KADO}の となりで、${KADO}を とられることがある`);
+  if(b.stableGain>a.stableGain) out.push(`◯は うごかない ${ISHI}が ${b.stableGain}こ ふえる`);
+  if(F.phase!=='end' && b.oppMob<=a.oppMob-2) out.push(`あいての おける ${BASHO}：✕だと ${a.oppMob}こ、◯だと ${b.oppMob}こ`);
+  if(F.phase!=='end' && b.open<=a.open-2) out.push(`◯のほうが まわりの あきマスが すくない`);
+  if(F.phase==='open' && a.flips>=b.flips+3) out.push(`✕は ${a.flips}こ とって とりすぎ。◯は ${b.flips}こ`);
+  if(exactDiff>0) out.push(`さいごまで よむと、◯のほうが ${ISHI}が ${exactDiff}こ おおく のこる`);
+  if(!out.length) out.push(`さきまで よむと、◯のほうが あとで ゆうりに なる`);
+  return out.slice(0,3);
+}
+function listHTML(good,bad){
+  return good.map(t=>`<div class="rs good">◯ ${t}</div>`).join('')+bad.map(t=>`<div class="rs bad">△ ${t}</div>`).join('');
+}
 
 
 // ===================== 状態 =====================
@@ -388,7 +505,7 @@ function updateAnims(dt){
 
 // ===================== UI ヘルパー =====================
 const $=id=>document.getElementById(id);
-function showMsg(html,time=CFG.passMsgTime){ const m=$('msg'); m.innerHTML=html; m.classList.add('show'); S.msgTimer=time; }
+function showMsg(html,time=CFG.passMsgTime,list=false){ const m=$('msg'); m.innerHTML=html; m.classList.toggle('list',list); m.classList.add('show'); S.msgTimer=time; }
 function hideMsg(){ $('msg').classList.remove('show'); S.msgTimer=0; }
 function updateHUD(){
   const c=count(S.board||newBoard(S.N));
@@ -432,7 +549,7 @@ function closeMenu(){ $('menuOv').classList.remove('show'); S.paused=false; }
 // ===================== ゲーム進行 =====================
 function startGame(opts={}){
   Object.assign(S,opts);
-  S.board=newBoard(S.N); S.turn=1; S.history=[]; S.selected=-1; S.hintTier=0; S.review=null; S.started=true;
+  S.board=newBoard(S.N); S.turn=1; S.history=[]; S.selected=-1; S.hintTier=0; S.review=null; S.started=true; S.lastPhase=null;
   buildBoard(S.N); syncStones(S.board); clearMarkers(); hideMsg();
   $('resultOv').classList.remove('show'); $('reviewBar').classList.remove('show');
   S.paused=false;
@@ -448,7 +565,7 @@ function beginTurn(){
     S.history.push({board:S.board.slice(),turn:S.turn,player:S.turn,move:-1});
     S.turn=-S.turn; beginTurn(); return;
   }
-  if(isHumanTurn()){ S.phase='play'; }
+  if(isHumanTurn()){ S.phase='play'; updatePhase(); }
   else { S.phase='ai'; S.aiTimer=CFG.aiDelay; }
   refreshMarkers(); updateHUD();
 }
@@ -496,7 +613,8 @@ function tapCell(i){
   if(!f){ SND.bad(); S.selected=-1; refreshMarkers(); showMsg('そこには おけないよ',1.0); return; }
   if(S.oneTap || S.selected===i){ doMove(i); return; }
   S.selected=i; SND.select(); refreshMarkers();
-  showMsg(`<b>${f.length}こ</b> ひっくりかえるよ。もういちど タッチで おく`,1.8);
+  const F=getFeatures(); const d=describeMove(F,i);
+  showMsg(`<div class="center"><b>${f.length}こ</b> ひっくりかえるよ。もういちど タッチで おく</div>`+(listHTML(d.good.slice(0,2),d.bad.slice(0,2))||`<div class="rs">とくに もんだいの ない、ふつうの <ruby>手<rt>て</rt></ruby></div>`),CFG.reasonMsgTime,true);
 }
 function refreshMarkers(){
   clearMarkers();
@@ -520,8 +638,25 @@ function hint(){
     S.hintData=scoreMoves(S.board,S.N,S.turn,CFG.hintDepth).sort((a,b)=>b.s-a.s); S.hintKey=boardKey();
   }
   SND.hint(); refreshMarkers();
-  const txt=['','おける<ruby>場所<rt>ばしょ</rt></ruby>が きいろく ひかったよ','いい<ruby>場所<rt>ばしょ</rt></ruby> 3つに わっかを つけたよ','いちばん いい<ruby>場所<rt>ばしょ</rt></ruby>は あかい わっか！'];
-  showMsg(txt[S.hintTier],2.2);
+  const F=getFeatures(); const ph=F.phase;
+  if(S.hintTier===1) showMsg(`おける<ruby>場所<rt>ばしょ</rt></ruby>が きいろく ひかったよ<div class="rs">📘 ${PHASE_NAME[ph]}の ほうしん：${POLICY[ph].lines[0]}</div>`,CFG.reasonMsgTime,true);
+  else if(S.hintTier===2) showMsg(`いい<ruby>場所<rt>ばしょ</rt></ruby> 3つに わっかを つけたよ。<br>マスを 1かい タッチすると、りゆうが でるよ。`,CFG.reasonMsgTime,true);
+  else { const d=describeMove(F,S.hintData[0].m);
+    showMsg(`<div class="center">いちばん いい<ruby>場所<rt>ばしょ</rt></ruby>は あかい わっか！ りゆうは…</div>`+(listHTML(d.good.slice(0,3),[])||`<div class="rs good">◯ さきまで よむと いちばん ゆうりに なる</div>`),CFG.reasonMsgTime*1.5,true); }
+}
+let featCache=null;
+function getFeatures(){ const k=boardKey(); if(!featCache||featCache.k!==k) featCache={k,F:moveFeatures(S.board,S.N,S.turn)}; return featCache.F; }
+function updatePhase(){
+  const ph=phaseOf(S.board,S.N); const names={open:'じょばん',mid:'ちゅうばん',end:'しゅうばん'};
+  $('phaseName').textContent=names[ph];
+  if(S.lastPhase && S.lastPhase!==ph && S.phase==='play'){ showMsg(`${PHASE_NAME[ph]}に なったよ！<div class="rs">📘 ${POLICY[ph].lines[0]}</div>`,3.5,true); }
+  S.lastPhase=ph;
+}
+function openPolicy(){
+  const ph=phaseOf(S.board||newBoard(S.N),S.N); const P=POLICY[ph];
+  $('policyTitle').innerHTML=P.title; $('policyBody').innerHTML=P.lines.map(l=>`<div class="pl">・${l}</div>`).join('');
+  $('policyOthers').innerHTML=Object.keys(POLICY).filter(k=>k!==ph).map(k=>`<div><b>${POLICY[k].title}</b>：${POLICY[k].lines[0]}</div>`).join('');
+  $('policyOv').classList.add('show'); S.paused=true;
 }
 function boardKey(){ return S.turn+':'+Array.from(S.board).join(''); }
 S.hintData_for_board_matches=()=>S.hintData && S.hintKey===boardKey();
@@ -543,7 +678,10 @@ function analyze(){
     const missedCorner=cornerAvail.length>0 && !isCorner(h.move,S.N) && isCorner(best.m,S.N) && loss>0;
     const tookCorner=isCorner(h.move,S.N);
     const bad=gaveCorner||missedCorner||loss>=(exact?CFG.lossThreshExact:CFG.lossThresh);
-    res.push({k,move:h.move,best:best.m,loss,exact,gaveCorner,missedCorner,tookCorner,bad,
+    const F=moveFeatures(h.board,S.N,h.player);
+    const why=bad?compareMoves(F,h.move,best.m,exact?Math.max(1,Math.round(loss/2000)):0):[];
+    const phase=F.phase;
+    res.push({k,move:h.move,best:best.m,loss,exact,gaveCorner,missedCorner,tookCorner,bad,why,phase,
       score: bad ? loss + (gaveCorner||missedCorner?1e6:0) : 0});
   });
   return res;
@@ -577,10 +715,11 @@ function focusKey(a,btn){
   document.querySelectorAll('.keybtn').forEach(x=>x.classList.remove('on')); if(btn) btn.classList.add('on');
   S.review.focus=a; reviewGo(a.k,true);
   let t;
-  if(a.gaveCorner) t='ここ（<span style="color:#d0533f">✕</span>）に おくと、あいてに <ruby>角<rt>かど</rt></ruby>を とられてしまったよ。<br><span style="color:#2f7d4f">◯</span>に おくと よかったね。';
-  else if(a.missedCorner) t='<ruby>角<rt>かど</rt></ruby>（<span style="color:#2f7d4f">◯</span>）が とれる チャンスだったよ！';
-  else t='<span style="color:#d0533f">✕</span>より <span style="color:#2f7d4f">◯</span>のほうが いい<ruby>手<rt>て</rt></ruby>だったよ。';
-  setReviewText(t);
+  if(a.gaveCorner) t='あかい わっか（✕）に おいたので、あいてが <ruby>角<rt>かど</rt></ruby>に おけるように なってしまったよ。';
+  else if(a.missedCorner) t='みどりの わっか（◯）で <ruby>角<rt>かど</rt></ruby>が とれる チャンスだったよ！';
+  else t='あかい わっか（✕）より みどりの わっか（◯）のほうが いい<ruby>手<rt>て</rt></ruby>だったよ。';
+  t+=`<div style="text-align:left;display:inline-block;margin-top:4px">${a.why.map(w=>`<div class="rs">・${w}</div>`).join('')}<div class="rs" style="color:#1d4f80">📘 ${PHASE_NAME[a.phase]}の ほうしん：${POLICY[a.phase].lines[0]}</div></div>`;
+  setReviewText(t); fitCamera();
 }
 function reviewGo(idx,keepFocus=false){
   const L=S.history.length; idx=Math.max(0,Math.min(L,idx)); S.review.idx=idx;
@@ -588,6 +727,7 @@ function reviewGo(idx,keepFocus=false){
   const b= idx<L ? S.history[idx].board : S.board;
   syncStones(b); const c=count(b); $('cntB').textContent=c.black; $('cntW').textContent=c.white;
   $('rvPos').textContent=`${idx} / ${L}`;
+  $('phaseName').textContent={open:'じょばん',mid:'ちゅうばん',end:'しゅうばん'}[phaseOf(b,S.N)];
   refreshMarkers();
 }
 function drawReviewMarkers(){
@@ -619,6 +759,8 @@ $('startBtn').addEventListener('click',()=>{ audio(); $('helpOv').classList.remo
   if(!S.started){ openMenu(); } else { S.paused=false; } });
 $('helpBtn').addEventListener('click',()=>{ $('helpOv').classList.add('show'); S.paused=true; });
 $('menuBtn').addEventListener('click',openMenu);
+$('policyBtn').addEventListener('click',openPolicy);
+$('policyClose').addEventListener('click',()=>{ $('policyOv').classList.remove('show'); S.paused=false; });
 $('resMenuBtn').addEventListener('click',()=>{ $('resultOv').classList.remove('show'); openMenu(); });
 $('closeMenuBtn').addEventListener('click',closeMenu);
 $('newGameBtn').addEventListener('click',()=>{ audio(); closeMenu(); startGame({...menuSel}); });
@@ -676,6 +818,7 @@ window.__game = {
     tapCell, hint, undo, startReview, exitReview, reviewGo:i=>reviewGo(i), focusKey:n=>focusKey(S.review.keys[n]),
     cellToScreen(i){ const v=cellPos(i).clone().project(camera); return {x:(v.x+1)/2*window.innerWidth,y:(1-v.y)/2*window.innerHeight}; },
     setRng(f){ S.rng=f; },
+    features(){ return getFeatures(); }, describe(i){ return describeMove(getFeatures(),i); }, openPolicy,
   }
 };
 </script>
