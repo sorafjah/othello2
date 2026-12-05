@@ -138,7 +138,7 @@ table.tt td.badc{color:#c0432f;}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-05 -->
+<!-- build: 2026-12-05b -->
 <canvas id="c"></canvas>
 
 <div id="hud">
@@ -172,7 +172,7 @@ table.tt td.badc{color:#c0432f;}
   </div>
 </div>
 <div id="rotateMsg"><div>📱<br>スマホを<br><b>たてむき</b>に してね</div></div>
-<div id="ver">v2026-12-05</div>
+<div id="ver">v2026-12-05b</div>
 
 <!-- 説明画面 -->
 <div class="overlay show" id="helpOv">
@@ -290,7 +290,7 @@ import * as THREE from 'three';
 const PH_P = window.matchMedia('(orientation:portrait) and (max-width:500px)');   // たて向きスマホ
 const PH_L = window.matchMedia('(orientation:landscape) and (max-height:500px)');  // よこ向きスマホ（たて持ちを案内）
 const CFG = {
-  version: '2026-12-05',
+  version: '2026-12-05b',
   aiDelay: 0.7,          // AIが考えはじめるまでの待ち（秒）
   dropDur: 0.25,         // 石を置くアニメ（秒）
   flipDur: 0.35,         // 石がひっくり返るアニメ（秒）
@@ -434,6 +434,7 @@ function moveFeatures(b,N,p){
 function describeMove(F,m){
   const f=F.f[m]; if(!f) return {good:[],bad:[]};
   const g=[], d=[], ph=F.phase;
+  if(f.oppMob===0) g.push(`あいては おける ${BASHO}が なくて パス。じぶんが もう1かい うてる`);
   if(f.corner) g.push(`${KADO}は ぜったいに ひっくりかえされない`);
   if(f.xsq) d.push(`${KADO}の ななめとなり。${KADO}を とられやすい`);
   else if(f.csq) d.push(`${KADO}の となり。${KADO}を とられることがある`);
@@ -441,7 +442,7 @@ function describeMove(F,m){
   if(f.stableGain>0 && !f.corner) g.push(`うごかない ${ISHI}が ${f.stableGain}こ ふえる`);
   if(f.edge && !f.corner && !f.csq && !f.giveCorner) g.push(`${HEN}（はし）は とられにくい`);
   if(ph!=='end' && F.n>1){
-    if(f.oppMob===F.oppMob[0] && F.oppMob[1]>F.oppMob[0]) g.push(`あいての おける ${BASHO}が ${f.oppMob}こ だけに なる`);
+    if(f.oppMob>0 && f.oppMob===F.oppMob[0] && F.oppMob[1]>F.oppMob[0]) g.push(`あいての おける ${BASHO}が ${f.oppMob}こ だけに なる`);
     else if(f.oppMob===F.oppMob[1] && f.oppMob>=F.oppMob[0]+3) d.push(`あいての おける ${BASHO}が ${f.oppMob}こに ふえる`);
     if(f.flips>=(ph==='open'?4:6) && f.flips>F.flips[0]) d.push(`${ISHI}を とりすぎ（${PHASE_NAME[ph]}は すくなく とる）`);
   }
@@ -451,7 +452,8 @@ function describeMove(F,m){
 // ✕（うった手）より ◯（よい手）が いい理由
 function compareMoves(F,played,best){
   const a=F.f[played], b=F.f[best], out=[]; if(!a||!b) return out;
-  if(b.corner&&!a.corner) out.push(`◯は ${KADO}が とれる。${KADO}は ぜったいに とられない`);
+  if(b.oppMob===0&&a.oppMob>0) out.push(`◯だと あいては おける ${BASHO}が なくて パス。じぶんが もう1かい うてる`);
+  if(b.corner&&!a.corner&&a.oppMob>0) out.push(`◯は ${KADO}が とれる。${KADO}は ぜったいに とられない`);
   if(a.giveCorner&&!b.giveCorner) out.push(`✕だと あいてが ${KADO}に おける。◯なら おけない`);
   if(a.xsq&&!b.xsq) out.push(`✕は ${KADO}の ななめとなりで、${KADO}を とられやすい`);
   else if(a.csq&&!b.csq) out.push(`✕は ${KADO}の となりで、${KADO}を とられることがある`);
@@ -467,6 +469,7 @@ function listHTML(good,bad){
 // 基準での点数（理由として言えることだけで決める）
 function ruleScore(F,m){
   const f=F.f[m]; if(!f) return -1e9; const ph=F.phase; let s=0;
+  if(f.oppMob===0) s+=120;   // 相手をパスさせる＝続けて2回打てる（角より大事に扱う）
   if(f.corner) s+=100; if(f.xsq) s-=60; else if(f.csq) s-=30; if(f.giveCorner&&!f.corner) s-=80;
   s+=f.stableGain*8; if(f.edge&&!f.corner&&!f.csq&&!f.giveCorner) s+=6;
   if(ph!=='end'){ s-=(f.oppMob-F.oppMob[0])*4; if(f.flips>=(ph==='open'?4:6)) s-=(f.flips-2)*2; }
@@ -526,7 +529,9 @@ function statHTML(sim,step,other){
     return `<div class="st"><span class="ic" style="background:#2b7bff;border-radius:50%"></span>あいてが おける <ruby>場所<rt>ばしょ</rt></ruby> <b class="${lessOpp?'win':''}">${sim.opp.length}こ</b></div>
       <div class="st"><span class="ic ring" style="border-color:#ffd84a"></span>ひっくりかえした <ruby>石<rt>いし</rt></ruby> <b>${sim.flips.length}こ</b></div>`;
   }
-  if(sim.reply<0) return `<div class="st">あいては おける <ruby>場所<rt>ばしょ</rt></ruby>が なくて <b class="win">パス！</b></div>`;
+  if(sim.reply<0) return `<div class="st">あいては おける <ruby>場所<rt>ばしょ</rt></ruby>が なくて <b class="win">パス！</b></div>
+    <div class="st">じぶんが <b class="win">もう1かい</b> うてる</div>
+    <div class="st"><span class="ic" style="background:#ffd84a;border-radius:50%"></span>つぎに じぶんが おける <ruby>場所<rt>ばしょ</rt></ruby> <b>${sim.myNext.length}こ</b>${sim.myNext.some(j=>isCorner(j,N))?' <b class="win">（<ruby>角<rt>かど</rt></ruby>も！）</b>':''}</div>`;
   const lessR=other&&other.reply>=0&&sim.rflips.length<other.rflips.length;
   return `<div class="st"><span class="ic ring" style="border-color:#2b7bff"></span>あいてが おいた <ruby>場所<rt>ばしょ</rt></ruby>${isCorner(sim.reply,N)?' <b class="lose">＝<ruby>角<rt>かど</rt></ruby>！</b>':isEdge(sim.reply,N)?'（<ruby>辺<rt>へん</rt></ruby>）':''}</div>
     <div class="st"><span class="ic ring" style="border-color:#9cc4ff"></span>とられた <ruby>石<rt>いし</rt></ruby> <b class="${lessR?'win':''}">${sim.rflips.length}こ</b></div>
@@ -536,9 +541,13 @@ function compareSummary(){
   const a=CMP.a,b=CMP.b; if(!b) return '';
   const L=[];
   if(CMP.step===0){
-    if(b.opp.length<a.opp.length) L.push(`みぎの <ruby>盤<rt>ばん</rt></ruby>は あおい てん（あいてが おける <ruby>場所<rt>ばしょ</rt></ruby>）が ${a.opp.length-b.opp.length}こ すくない。あいては えらべる <ruby>手<rt>て</rt></ruby>が すくなくて こまる。`);
+    const side=x=>x===CMP.a?'ひだり':'みぎ';
+    for(const x of [a,b]) if(x.opp.length===0 && (x===a?b:a).opp.length>0) L.push(`${side(x)}の <ruby>盤<rt>ばん</rt></ruby>は あおい てんが 0こ。あいては パスで、じぶんが 2かい つづけて うてる。`);
+    if(b.opp.length<a.opp.length && b.opp.length>0) L.push(`みぎの <ruby>盤<rt>ばん</rt></ruby>は あおい てん（あいてが おける <ruby>場所<rt>ばしょ</rt></ruby>）が ${a.opp.length-b.opp.length}こ すくない。あいては えらべる <ruby>手<rt>て</rt></ruby>が すくなくて こまる。`);
     if(!L.length) L.push(`「あいての こたえ」を おして、あいてが つぎに どこに おくか みてみよう。`);
   } else {
+    const side=x=>x===CMP.a?'ひだり':'みぎ';
+    for(const x of [a,b]) if(x.reply<0 && (x===a?b:a).reply>=0) L.push(`${side(x)}は あいてが パス。じぶんが もう1かい うてるので、きいろの てんの どこにでも おける${x.myNext.some(j=>isCorner(j,CMP.N))?'（<ruby>角<rt>かど</rt></ruby>も とれる）':''}。`);
     if(a.cornerLost&&!b.cornerLost) L.push(`ひだりは あいてに <ruby>角<rt>かど</rt></ruby>を とられた。みぎは とられない。`);
     if(b.reply>=0&&a.reply>=0&&b.rflips.length<a.rflips.length) L.push(`みぎのほうが、あいてに とられる <ruby>石<rt>いし</rt></ruby>が すくない。`);
     if(b.myNext.length>a.myNext.length) L.push(`みぎのほうが、つぎに じぶんが おける <ruby>場所<rt>ばしょ</rt></ruby>（きいろの てん）が おおい。`);
