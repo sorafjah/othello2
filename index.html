@@ -138,7 +138,7 @@ table.tt td.badc{color:#c0432f;}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-05b -->
+<!-- build: 2026-12-05c -->
 <canvas id="c"></canvas>
 
 <div id="hud">
@@ -152,6 +152,7 @@ table.tt td.badc{color:#c0432f;}
 <div id="bottom">
   <div id="studyPanel" hidden></div>
   <div class="btnrow">
+  <button class="bigbtn primary" id="aiGoBtn" hidden>▶ あいてを うたせる</button>
   <button class="bigbtn hint" id="hintBtn">💡 ヒント</button>
   <button class="bigbtn" id="cmpBtn" disabled>🔍 くらべる</button>
   <button class="bigbtn" id="undoBtn">↩ まった</button>
@@ -172,7 +173,7 @@ table.tt td.badc{color:#c0432f;}
   </div>
 </div>
 <div id="rotateMsg"><div>📱<br>スマホを<br><b>たてむき</b>に してね</div></div>
-<div id="ver">v2026-12-05b</div>
+<div id="ver">v2026-12-05c</div>
 
 <!-- 説明画面 -->
 <div class="overlay show" id="helpOv">
@@ -224,6 +225,8 @@ table.tt td.badc{color:#c0432f;}
     <div class="opts" id="optColor"></div>
     <h2>おける<ruby>場所<rt>ばしょ</rt></ruby>を いつも みせる</h2>
     <div class="opts" id="optLegal"></div>
+    <h2>あいてが うつ タイミング</h2>
+    <div class="opts" id="optAiTiming"></div>
     <h2>おきかた</h2>
     <div class="opts" id="optTap"></div>
     <div class="center sticky" style="margin-top:12px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
@@ -290,7 +293,7 @@ import * as THREE from 'three';
 const PH_P = window.matchMedia('(orientation:portrait) and (max-width:500px)');   // たて向きスマホ
 const PH_L = window.matchMedia('(orientation:landscape) and (max-height:500px)');  // よこ向きスマホ（たて持ちを案内）
 const CFG = {
-  version: '2026-12-05b',
+  version: '2026-12-05c',
   aiDelay: 0.7,          // AIが考えはじめるまでの待ち（秒）
   dropDur: 0.25,         // 石を置くアニメ（秒）
   flipDur: 0.35,         // 石がひっくり返るアニメ（秒）
@@ -315,7 +318,7 @@ const CFG = {
     {n:4, name:'レベル4', sub:'さきを よむ'},
     {n:5, name:'レベル5', sub:'つよい'},
   ],
-  defaults: {level:1, N:6, human:1, showLegal:true, oneTap:false, mode:'battle'},
+  defaults: {level:1, N:6, human:1, showLegal:true, oneTap:false, mode:'battle', manualAi:false},
   tryColors: ['#e0482f','#2b7bff','#8a3ffc','#e08a00','#16a085','#d6127e','#555555','#6b8e23'],
 };
 
@@ -469,7 +472,7 @@ function listHTML(good,bad){
 // 基準での点数（理由として言えることだけで決める）
 function ruleScore(F,m){
   const f=F.f[m]; if(!f) return -1e9; const ph=F.phase; let s=0;
-  if(f.oppMob===0) s+=120;   // 相手をパスさせる＝続けて2回打てる（角より大事に扱う）
+  if(f.oppMob===0) s+=(ph==='end'?120:60);   // 相手をパスさせる＝続けて2回打てる。終盤は角より上、序盤・中盤は角より下（確かめた結果：終盤でも角のほうが上の局面がある）
   if(f.corner) s+=100; if(f.xsq) s-=60; else if(f.csq) s-=30; if(f.giveCorner&&!f.corner) s-=80;
   s+=f.stableGain*8; if(f.edge&&!f.corner&&!f.csq&&!f.giveCorner) s+=6;
   if(ph!=='end'){ s-=(f.oppMob-F.oppMob[0])*4; if(f.flips>=(ph==='open'?4:6)) s-=(f.flips-2)*2; }
@@ -571,7 +574,7 @@ function drawCompare(){
 
 // ===================== 状態 =====================
 const S = {
-  phase:'help', mode:'battle', tried:{}, studyKey:null, lastTry:null, pendingReply:-1,  // help | menu | play | anim | ai | over | review
+  phase:'help', mode:'battle', manualAi:false, aiGo:false, tried:{}, studyKey:null, lastTry:null, pendingReply:-1,  // help | menu | play | anim | ai | over | review
   N:CFG.defaults.N, level:CFG.defaults.level, human:CFG.defaults.human,
   showLegal:CFG.defaults.showLegal, oneTap:CFG.defaults.oneTap,
   board:null, turn:1, history:[], // history: {board(before), turn, player, move}
@@ -746,6 +749,7 @@ function updateHUD(){
   const inGame=S.phase!=='review';
   $('bottom').style.display=inGame?'flex':'none';
   $('hintBtn').disabled=S.phase!=='play';
+  $('aiGoBtn').hidden=!(S.manualAi&&S.phase==='ai'&&!S.aiGo);
   $('cmpBtn').disabled=!(S.phase==='play'&&S.selected>=0);
   $('undoBtn').disabled=!(['play','ai','over'].includes(S.phase) && S.history.some(h=>h.player===S.human));
   $('undoBtn').textContent=S.mode==='study'?(PH_P.matches?'↩ もどす':'↩ ためしなおす'):'↩ まった';
@@ -797,11 +801,12 @@ function buildMenu(){
   buildOpts('optColor',[{v:1,label:'<span class="disc b" style="vertical-align:middle"></span> くろ',sub:'さきに うつ'},{v:-1,label:'<span class="disc w" style="vertical-align:middle"></span> しろ',sub:'あとから うつ'}],()=>menuSel.human,v=>menuSel.human=v);
   buildOpts('optLegal',[{v:true,label:'みせる'},{v:false,label:'みせない'}],()=>menuSel.showLegal,v=>menuSel.showLegal=v);
   buildOpts('optMode',[{v:'battle',label:'⚔ たいせん',sub:'かちまけを きそう'},{v:'study',label:'🔬 けんきゅう',sub:'なんかいでも ためせる'}],()=>menuSel.mode,v=>menuSel.mode=v);
+  buildOpts('optAiTiming',[{v:false,label:'じどう',sub:'すぐ うつ'},{v:true,label:'じぶんで きめる',sub:'ボタンを おすと うつ'}],()=>menuSel.manualAi,v=>menuSel.manualAi=v);
   buildOpts('optTap',[{v:false,label:'2かい タッチ',sub:'まちがえにくい'},{v:true,label:'1かい タッチ',sub:'すぐ おく'}],()=>menuSel.oneTap,v=>menuSel.oneTap=v);
 }
 let menuReturnPhase=null;
 function openMenu(){
-  Object.assign(menuSel,{level:S.level,N:S.N,human:S.human,showLegal:S.showLegal,oneTap:S.oneTap,mode:S.mode});
+  Object.assign(menuSel,{level:S.level,N:S.N,human:S.human,showLegal:S.showLegal,oneTap:S.oneTap,mode:S.mode,manualAi:S.manualAi});
   buildMenu();
   const canResume=S.started && ['play','ai','anim'].includes(S.phase);
   $('closeMenuBtn').style.display=canResume?'':'none';
@@ -830,7 +835,8 @@ function beginTurn(){
     S.turn=-S.turn; beginTurn(); return;
   }
   if(isHumanTurn()){ S.phase='play'; updatePhase(); }
-  else { S.phase='ai'; S.aiTimer=CFG.aiDelay; }
+  else { S.phase='ai'; S.aiTimer=CFG.aiDelay; S.aiGo=false;
+    if(S.manualAi) showMsg('あいての ばんです。じゅんびが できたら <b>▶ あいてを うたせる</b> を おしてね',1e9); }
   refreshMarkers(); updateHUD();
 }
 function doMove(i){
@@ -1075,6 +1081,7 @@ $('resMenuBtn').addEventListener('click',()=>{ $('resultOv').classList.remove('s
 $('closeMenuBtn').addEventListener('click',closeMenu);
 $('newGameBtn').addEventListener('click',()=>{ audio(); closeMenu(); startGame({...menuSel}); });
 $('hintBtn').addEventListener('click',hint);
+$('aiGoBtn').addEventListener('click',()=>{ if(S.phase==='ai'&&S.manualAi&&!S.aiGo){ S.aiGo=true; S.aiTimer=0.15; hideMsg(); updateHUD(); } });
 $('undoBtn').addEventListener('click',undo);
 $('resUndoBtn').addEventListener('click',undo);
 $('againBtn').addEventListener('click',()=>startGame());
@@ -1100,6 +1107,7 @@ function update(dt){
   updateAnims(dt);
   if(S.phase==='anim' && anims.length===0) afterAnim();
   else if(S.phase==='ai'){
+    if(S.manualAi&&!S.aiGo) return;   // ボタンが おされるまで あいては うたない
     const before=S.aiTimer; S.aiTimer-=dt;
     if(before>0.25 && S.aiTimer<=0.25 && S.level>=4) showMsg('かんがえちゅう…',0.8);
     if(S.aiTimer<=0){ let m; if(S.mode==='study'&&S.pendingReply>=0&&flipsFor(S.board,S.N,S.pendingReply,S.turn)){ m=S.pendingReply; S.pendingReply=-1; } else m=aiMove(S.board,S.N,S.turn,S.level,S.rng); if(m>=0) doMove(m); else beginTurn(); }
@@ -1128,7 +1136,7 @@ window.__game = {
     tapCell, hint, undo, startReview, exitReview, reviewGo:i=>reviewGo(i), focusKey:n=>focusKey(S.review.keys[n]),
     cellToScreen(i){ const v=cellPos(i).clone().project(camera); return {x:(v.x+1)/2*window.innerWidth,y:(1-v.y)/2*window.innerHeight}; },
     setRng(f){ S.rng=f; },
-    features(){ return getFeatures(); }, tried(){ return S.tried; }, compareSelected, compareKey(n){ document.querySelectorAll('.keybtn')[n].click(); document.getElementById('rvCmp').click(); }, cmpStep(s){ CMP.step=s; drawCompare(); }, closeCompare, describe(i){ return describeMove(getFeatures(),i); }, openPolicy,
+    features(){ return getFeatures(); }, aiGo(){ $('aiGoBtn').click(); }, tried(){ return S.tried; }, compareSelected, compareKey(n){ document.querySelectorAll('.keybtn')[n].click(); document.getElementById('rvCmp').click(); }, cmpStep(s){ CMP.step=s; drawCompare(); }, closeCompare, describe(i){ return describeMove(getFeatures(),i); }, openPolicy,
   }
 };
 </script>
